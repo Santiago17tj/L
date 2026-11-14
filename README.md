@@ -1,5 +1,8 @@
 # Nexo Gestión — MVP web responsive
 
+> **Visión del proyecto:** plataforma web responsive de gestión operativa de campañas y equipos: personas registradas con consentimiento, coordinación de actividades, equipos, reportes y visualización de zonas agregadas. El objetivo es evolucionar del MVP local a una solución segura y multiusuario.  
+> **Para Codex y otros agentes:** leer [AGENTS.md](./AGENTS.md) y [PROJECT_VISION.md](./PROJECT_VISION.md) antes de modificar código.
+
 Primera versión funcional de un sistema de gestión administrativa inspirado en las interfaces que aparecen en un video de referencia. No es una copia del software propietario mostrado en el anuncio.
 
 ## Requisitos
