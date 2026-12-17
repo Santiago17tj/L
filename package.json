@@ -13,6 +13,8 @@
   "dependencies": {
     "@supabase/supabase-js": "2.119.0",
     "@tailwindcss/vite": "^4.0.0",
+    "@vercel/functions": "^4.0.3",
+    "@vercel/schedules": "^0.1.0",
     "@vitejs/plugin-react": "^5.0.0",
     "leaflet": "1.9.4",
     "lucide-react": "^0.468.0",
