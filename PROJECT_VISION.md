@@ -33,9 +33,7 @@ Diseñar, desarrollar y desplegar una plataforma web responsive, segura y escala
 - Escalabilidad, componentes reutilizables, pruebas y documentación actualizada.
 
 ## Stack y evolución
-**Implementado en MVP 0.1:** React 19, Vite 6, Tailwind CSS 4, lucide-react, Recharts, persistencia local con localStorage y datos de prueba ficticios.
-
-**Planeado (no implementado):** Supabase PostgreSQL, Auth, RLS, auditoría, sincronización multiusuario, mapas con Leaflet/OpenStreetMap y despliegue en Vercel.
+El MVP 0.1 usaba React, Vite, Tailwind, Recharts y persistencia en el navegador. La versión de trabajo usa Supabase PostgreSQL, Auth y RLS, con Leaflet/OpenStreetMap y publicación en Vercel.
 
 ## Fases sugeridas
 - **Fase 0 — prototipo actual:** interfaz responsive y CRUD local de contactos y actividades, vista de equipos, métricas de demostración y exportación CSV.
@@ -54,5 +52,10 @@ Diseñar, desarrollar y desplegar una plataforma web responsive, segura y escala
 ## Límites de uso
 Esta es una herramienta de **gestión operativa**. No implementar perfiles de afinidad política, inferencias de intención de voto, segmentación para persuasión política individual, vigilancia de personas o mapas de domicilios. No almacenar categorías sensibles sin una evaluación jurídica, necesidad legítima y controles adecuados.
 
-## Estado real a noviembre de 2026
-El repositorio contiene un MVP frontend. La persistencia es local al navegador; **no** cuenta con cuentas reales, backend, sincronización, mapas funcionales ni controles suficientes para operar con datos personales reales. Mantener esta distinción en README, demos y propuestas.
+## Estado actualizado — 15 de noviembre de 2026
+
+La publicación actual incorpora Supabase Auth, base compartida con permisos por equipo y roles, equipos y usuarios editables, tareas con responsables y prioridades, historial inmutable de cambios, finalidad/fecha de consentimiento, importación CSV/XLSX validada y atómica, mapas agregados configurables en Colombia, copias internas y simulación aislada.
+
+La portada permite crear una cuenta con nombre de usuario, abrir un espacio propio en la nube e invitar colaboradores a un equipo. El modo personal sin cuenta sigue guardando sus datos en el navegador. Los reportes admiten filtros por equipo y fechas y exportación CSV de personas o actividades.
+
+Los mapas muestran centros/radios operativos aproximados, no domicilios ni límites oficiales. Las zonas reales siguen sin ubicar hasta que el administrador indique municipio y coordenadas. La programación Telegram/WhatsApp está desplegada; conectar los proveedores y verificar entrega real es una tarea de puesta en marcha. Las copias no incluyen identidades Auth ni sustituyen una copia externa completa. Ver README.md y REVISION.md para las pruebas y límites.

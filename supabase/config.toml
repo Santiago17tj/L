@@ -1,0 +1,16 @@
+project_id = "fonspjidarhxembwqprh"
+
+[functions.nexo-signup]
+verify_jwt = false
+
+[functions.nexo-users]
+verify_jwt = false
+
+[functions.nexo-recovery]
+verify_jwt = false
+
+[functions.nexo-telegram]
+verify_jwt = false
+
+[functions.nexo-dispatch]
+verify_jwt = false

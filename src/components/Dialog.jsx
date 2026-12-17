@@ -1,0 +1,6 @@
+import React,{useRef,useEffect} from 'react';
+export default function Dialog({title,onClose,children}){
+ const ref=useRef(null);
+ useEffect(()=>{const previous=document.activeElement,overflow=document.body.style.overflow;document.body.style.overflow='hidden';const node=ref.current;node.querySelector('input,select,button')?.focus();function key(e){if(e.key==='Escape'){e.preventDefault();onClose()}if(e.key==='Tab'){const els=[...node.querySelectorAll('input:not(:disabled),select:not(:disabled),button:not(:disabled),textarea:not(:disabled)')];if(e.shiftKey&&document.activeElement===els[0]){e.preventDefault();els.at(-1)?.focus()}else if(!e.shiftKey&&document.activeElement===els.at(-1)){e.preventDefault();els[0]?.focus()}}}node.addEventListener('keydown',key);return()=>{node.removeEventListener('keydown',key);document.body.style.overflow=overflow;previous?.focus({preventScroll:true})}},[]);
+ return <div className="modal-shade" onMouseDown={e=>e.target===e.currentTarget&&onClose()}><section ref={ref} className="modal" role="dialog" aria-modal="true" aria-labelledby="form-title"><div className="modal-head"><h2 id="form-title">{title}</h2><button type="button" className="secondary" onClick={onClose}>Cerrar</button></div>{children}</section></div>
+}

@@ -4,11 +4,15 @@
 Desarrollar **Nexo Gestión**, una aplicación web responsive para la organización administrativa y seguimiento operativo de campañas y equipos. Leer [PROJECT_VISION.md](./PROJECT_VISION.md) y [README.md](./README.md) antes de hacer cambios. Priorizar funcionalidad real, seguridad, claridad, diseño moderno y continuidad del código existente.
 
 ## Fuente de verdad y estado actual
-- **Implementado:** React 19 + Vite 6 + Tailwind CSS 4, lucide-react y Recharts.
-- **Código actual:** `src/main.jsx` (aplicación y lógica), `src/style.css` (estilos), `index.html` y `vite.config.js`.
-- **Datos:** ficticios con persistencia `localStorage` en el navegador; no hay sincronización.
-- **Pantallas del MVP:** dashboard, contactos/personas, equipos, actividades, reportes y configuración.
-- **No implementado:** autenticación real, Supabase, políticas RLS, API, auditoría de servidor, mapa real, despliegue productivo.
+- React/Vite/Tailwind, Recharts, Supabase Auth/PostgreSQL/RLS. Leaflet para mapa agregado; PapaParse y read-excel-file para importación.
+- src/main.jsx integra páginas; formularios, equipos, usuarios, importación, auditoría y territorio están en módulos separados. src/services/backend.js centraliza el acceso.
+- Solo proyecto Supabase szrbdmqrrkzqrqpnnyuq (organización Nexo Gestión). Nunca modificar JP Racing Base ni BarrioYa.
+- Pantallas: resumen, personas, equipos, actividades, reportes, territorio, usuarios, historial y configuración.
+- Roles: admin global; coordinator/operator/reader por equipo. Validaciones y autorización en servidor. No derivar permisos de user_metadata.
+- Datos de simulación solo en memoria, sin escrituras a Supabase.
+- Fuentes SQL en database/, pruebas SQL con rollback y pruebas Node/Playwright en tests/.
+- Publicación Vercel en nexo-gestion-topaz.vercel.app. GitHub no tiene publicación automática configurada.
+- Puesta en marcha pendiente: coordenadas reales de zonas, cuentas de mensajería y correo real de recuperación. Copias internas no cubren pérdida total del proyecto.
 
 No declarar como funcional lo que solo está propuesto. Antes de cambiar arquitectura, inspeccionar el código y comprobar scripts reales de `package.json`.
 

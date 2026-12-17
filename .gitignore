@@ -4,3 +4,11 @@ dist/
 .env.*
 !.env.example
 .DS_Store
+
+.vercel/
+test-results/
+playwright-report/
+
+.nexo-access.txt
+
+.nexo-test*

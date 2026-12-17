@@ -1,0 +1,11 @@
+export const validToken=(token:string)=>/^\d{5,20}:[A-Za-z0-9_-]{20,200}$/.test(token);
+export async function telegram(token:string,method:string,body:Record<string,unknown>={},request:typeof fetch=fetch){
+ if(!validToken(token))throw Error('El token no tiene el formato de BotFather. Revisa que lo hayas copiado completo.');
+ let response;try{response=await request(`https://api.telegram.org/bot${token}/${method}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000),redirect:'error'})}catch{throw Error('No hubo respuesta de Telegram. Revisa tu conexión y vuelve a intentar.')}
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.ok){if(response.status===401||response.status===404)throw Error('Telegram rechazó el token. Revísalo en BotFather.');if(response.status===409)throw Error('El bot está conectado a otro servicio. Introduce el Chat ID manualmente; no se cambió su conexión.');if(response.status===403)throw Error('El bot no puede acceder a ese chat. Inícialo o revisa sus permisos.');if(response.status===429)throw Error('Telegram pide esperar antes de volver a intentar.');throw Error('Telegram no pudo completar la consulta. Revisa el destino y los permisos del bot.')}return data.result;
+}
+export async function discoverChats(token:string,request:typeof fetch=fetch){
+ const info=await telegram(token,'getWebhookInfo',{},request);if(info.url)return {chats:[],notice:'El bot tiene una conexión webhook activa. No la modificamos. Introduce el Chat ID manualmente o usa un bot nuevo para Nexo.'};
+ const updates=await telegram(token,'getUpdates',{limit:100,timeout:0},request);const chats=new Map();for(const item of updates){const chat=item.message?.chat||item.edited_message?.chat||item.channel_post?.chat||item.my_chat_member?.chat;if(chat?.id)chats.set(String(chat.id),{id:String(chat.id),name:chat.title||[chat.first_name,chat.last_name].filter(Boolean).join(' ')||chat.username||String(chat.id),type:chat.type})}return {chats:[...chats.values()],notice:chats.size?'Elige el chat que recibirá los reportes.':'No hay chats recientes. Abre tu bot en Telegram, pulsa Iniciar y vuelve a buscar. En grupos, envía /start@nombre_del_bot.'};
+}
