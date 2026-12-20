@@ -417,7 +417,7 @@
       margin-bottom: 2px;
       color: var(--navy);
     }
-    .hotspot-card span {
+    .hotspot-card .hotspot-desc {
       display: block;
       font-size: 13px;
       color: var(--muted);
@@ -626,7 +626,7 @@
       </div>
       <div class="topbar-actions">
         <button class="btn btn-ghost" type="button" onclick="window.print()">Guardar PDF</button>
-        <a class="btn btn-primary" href="/">Probar en vivo →</a>
+        <a class="btn btn-primary" href="https://nexo-gestion-topaz.vercel.app/" target="_blank" rel="noopener noreferrer">Probar en vivo →</a>
       </div>
     </div>
   </header>
@@ -638,7 +638,7 @@
         <h1>Aprende a usar Nexo Gestión tocando cada pantalla</h1>
         <p>Haz clic en los puntos numerados sobre cada captura para ver qué hace cada botón. Si quieres practicar sin riesgo, entra al modo <strong>Simulación</strong> con datos ficticios.</p>
         <div class="topbar-actions">
-          <a class="btn btn-primary" href="/">Abrir Nexo Gestión →</a>
+          <a class="btn btn-primary" href="https://nexo-gestion-topaz.vercel.app/" target="_blank" rel="noopener noreferrer">Abrir Nexo Gestión →</a>
           <a class="btn btn-ghost" href="#roles">Simulador de roles</a>
         </div>
       </div>
@@ -682,7 +682,7 @@
               <span id="frameCount">1 / 8</span>
             </div>
             <div class="shot-stage" id="shotStage">
-              <img id="shotImg" src="/manual/01-portada.png" alt="Captura de pantalla de Nexo Gestión" onclick="openZoom()" />
+              <img id="shotImg" src="./manual/01-portada.png" alt="Captura de pantalla de Nexo Gestión" onclick="openZoom()" />
               <div id="pinsLayer"></div>
             </div>
           </div>
@@ -783,7 +783,7 @@
         <h3>¿Listo para probarlo en vivo?</h3>
         <p>No necesitas instalar nada. Funciona igual desde tu computador o tu celular.</p>
       </div>
-      <a class="btn btn-primary" href="/">Abrir Nexo Gestión →</a>
+      <a class="btn btn-primary" href="https://nexo-gestion-topaz.vercel.app/" target="_blank" rel="noopener noreferrer">Abrir Nexo Gestión →</a>
     </section>
   </main>
 
@@ -800,11 +800,11 @@
           title: 'Tres formas de entrar',
           desc: 'Usa tu cuenta compartida, prueba en Simulación o abre un espacio personal.',
           url: 'nexo-gestion-topaz.vercel.app',
-          img: '/manual/01-portada.png',
+          img: './manual/01-portada.png',
           pins: [
-            { x: 50, y: 48, t: 'Entrar o crear cuenta', d: 'Accede con tu usuario/correo o crea tu espacio en la nube.' },
-            { x: 50, y: 70, t: 'Espacio personal', d: 'Sin cuenta: guarda datos solo en ese navegador.' },
-            { x: 50, y: 81, t: 'Simulación segura', d: 'Datos ficticios para aprender sin tocar la base real.' }
+            { x: 62, y: 44, t: 'Entrar o crear cuenta', d: 'Accede con tu usuario/correo o crea tu espacio en la nube.' },
+            { x: 62, y: 65, t: 'Espacio personal', d: 'Sin cuenta: guarda datos solo en ese navegador.' },
+            { x: 62, y: 75, t: 'Simulación segura', d: 'Datos ficticios para aprender sin tocar la base real.' }
           ]
         },
         {
@@ -813,7 +813,7 @@
           title: 'Todo tu estado de un vistazo',
           desc: 'Indicadores reales al instante: personas, activos, equipos y tareas vencidas.',
           url: 'nexo-gestion-topaz.vercel.app · Resumen',
-          img: '/manual/02-resumen.png',
+          img: './manual/02-resumen.png',
           pins: [
             { x: 56, y: 34, t: '4 indicadores clave', d: 'Se calculan en vivo con tus registros guardados.' },
             { x: 91, y: 20, t: 'Alta rápida', d: 'Registra una persona nueva desde cualquier lugar del inicio.' },
@@ -826,7 +826,7 @@
           title: 'Crea tus frentes de trabajo',
           desc: 'Agrupa personas, tareas y permisos por área (Logística, Norte, etc.).',
           url: 'nexo-gestion-topaz.vercel.app · Equipos',
-          img: '/manual/03-equipos.png',
+          img: './manual/03-equipos.png',
           pins: [
             { x: 45, y: 52, t: 'Nombre del equipo', d: 'Si lo renombras después, todo se actualiza automáticamente.' },
             { x: 29, y: 75, t: 'Guardar equipo', d: 'Solo el administrador puede crear, editar o borrar equipos.' },
@@ -839,7 +839,7 @@
           title: 'Mapa agregado de Colombia',
           desc: 'Haz clic en el mapa o elige ciudad para ubicar radios operativos aproximados.',
           url: 'nexo-gestion-topaz.vercel.app · Territorio',
-          img: '/manual/04-territorio.png',
+          img: './manual/04-territorio.png',
           pins: [
             { x: 60, y: 59, t: 'Círculos y resumen', d: 'Toca un área para ver registros visibles y tareas abiertas.' },
             { x: 27, y: 48, t: 'Zoom del mapa', d: 'Acércate con + / −; nunca se muestran domicilios privados.' },
@@ -852,7 +852,7 @@
           title: 'Controla quién ve qué',
           desc: 'Cada colaborador entra únicamente a los equipos que le asignes.',
           url: 'nexo-gestion-topaz.vercel.app · Usuarios',
-          img: '/manual/05-usuarios.png',
+          img: './manual/05-usuarios.png',
           pins: [
             { x: 44, y: 54, t: 'Nombre y correo', d: 'En espacios nube generas un enlace privado de un solo uso.' },
             { x: 40, y: 75, t: 'Rol del miembro', d: 'Elige Administrador, Coordinador, Operador o Lector.' },
@@ -865,7 +865,7 @@
           title: 'Carga individual o masiva validada',
           desc: 'Registra contactos con consentimiento o importa hasta 500 filas desde CSV/Excel.',
           url: 'nexo-gestion-topaz.vercel.app · Personas',
-          img: '/manual/06-personas.png',
+          img: './manual/06-personas.png',
           pins: [
             { x: 52, y: 16, t: 'Buscar y filtrar', d: 'Encuentra por nombre, teléfono, equipo, zona o estado.' },
             { x: 58, y: 59, t: 'Vista previa segura', d: 'Si una fila tiene error, el lote completo se cancela antes de guardar.' },
@@ -878,7 +878,7 @@
           title: 'Tareas claras con responsable',
           desc: 'Asigna fecha, prioridad, zona y notas, y avanza estados con un clic.',
           url: 'nexo-gestion-topaz.vercel.app · Actividades',
-          img: '/manual/07-actividades.png',
+          img: './manual/07-actividades.png',
           pins: [
             { x: 91, y: 20, t: 'Nueva actividad', d: 'Solo lista responsables activos que pertenezcan al equipo.' },
             { x: 62, y: 35, t: 'Filtros y CSV', d: 'Filtra por Vencidas, Mis actividades o Sin asignar y exporta.' },
@@ -891,7 +891,7 @@
           title: 'Reportes listos en dos clics',
           desc: 'Descarga para Excel o comparte el resumen numérico por WhatsApp o Telegram.',
           url: 'nexo-gestion-topaz.vercel.app · Reportes',
-          img: '/manual/08-reportes.png',
+          img: './manual/08-reportes.png',
           pins: [
             { x: 42, y: 16, t: 'Filtros y CSV', d: 'Recorta por equipo o fechas y descarga Personas o Actividades.' },
             { x: 46, y: 44, t: 'Privacidad por defecto', d: 'El texto incluye solo conteos: nunca nombres ni teléfonos.' },
@@ -906,7 +906,7 @@
           title: 'Todo el menú en tu pulgar',
           desc: 'El menú se abre desde arriba a la izquierda y se desplaza sin mover el fondo.',
           url: 'Celular · Menú',
-          img: '/manual/09-movil-menu.png',
+          img: './manual/09-movil-menu.png',
           pins: [
             { x: 38, y: 32, t: 'Acceso rápido', d: 'Todas las secciones con botones grandes y claros.' },
             { x: 60, y: 6, t: 'Cerrar menú', d: 'Toca la X o fuera del menú para volver a tu pantalla.' },
@@ -919,7 +919,7 @@
           title: 'Tablas convertidas en tarjetas',
           desc: 'Sin deslizar hacia los lados: cada persona y actividad cabe completa en pantalla.',
           url: 'Celular · Personas',
-          img: '/manual/10-movil-tarjetas.png',
+          img: './manual/10-movil-tarjetas.png',
           pins: [
             { x: 50, y: 33, t: 'Filtros ordenados', d: 'Buscador, filtros y botones adaptados al ancho del teléfono.' },
             { x: 50, y: 60, t: 'Tarjeta completa', d: 'Nombre, correo, teléfono, equipo, zona y estado juntos.' },
@@ -1011,7 +1011,7 @@
       listEl.innerHTML = step.pins.map((p, i) =>
         `<button class="hotspot-card ${i === activePin ? 'active' : ''}" type="button" onclick="selectPin(${i})">
           <span class="hotspot-num">${i + 1}</span>
-          <div><strong>${p.t}</strong><span>${p.d}</span></div>
+          <div><strong>${p.t}</strong><span class="hotspot-desc">${p.d}</span></div>
         </button>`
       ).join('');
 
