@@ -1,6 +1,6 @@
 # Nexo Gestión
 
-Objetivo y alcance: [PROJECT_VISION.md](PROJECT_VISION.md). Guía de trabajo: [AGENTS.md](AGENTS.md).
+Objetivo y alcance: [PROJECT_VISION.md](PROJECT_VISION.md). Manual de usuario: [MANUAL-DE-USO.md](MANUAL-DE-USO.md). Guía técnica: [AGENTS.md](AGENTS.md).
 
 Aplicación para personas, equipos y actividades. La cuenta de trabajo da acceso a los datos compartidos de la organización. También se puede abrir un espacio personal sin cuenta o explorar una simulación con ejemplos.
 

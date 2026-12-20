@@ -12,3 +12,5 @@ playwright-report/
 .nexo-access.txt
 
 .nexo-test*
+
+supabase/.temp/
