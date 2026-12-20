@@ -70,5 +70,6 @@ th{color:#5f6d65}td{font-size:12px}.person-cell strong{font-size:12px}
  .responsive-table .person-cell{text-align:left}
  .responsive-table .action-icons{justify-content:flex-end}
  .filter-toolbar .searchbox{flex:1 1 100%}
- .filter-toolbar select,.filter-toolbar button,.inline-filter{flex:1 1 calc(50% - 6px)}
+ .filter-toolbar select,.filter-toolbar .inline-filter{flex:1 1 calc(50% - 6px)}
+ .filter-toolbar button,.filter-toolbar button.secondary{flex:1 1 100%;white-space:normal}
 }

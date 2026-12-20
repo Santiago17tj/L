@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexo Gestión · Guía Visual Interactiva</title>
+  <style>
+    :root {
+      --navy: #111c2a;
+      --navy-soft: #1b2b3e;
+      --brand: #28634e;
+      --brand-bright: #16a584;
+      --mint: #39cfb2;
+      --mint-bg: #e6f6f1;
+      --bg: #f5f5f0;
+      --card: #ffffff;
+      --line: #dfe3dc;
+      --text: #1c2836;
+      --muted: #5f6d65;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(17, 28, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    button, a { font: inherit; }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(17, 28, 42, 0.96);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #15aa8d;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .brand-title strong {
+      display: block;
+      font-size: 16px;
+      letter-spacing: -0.3px;
+    }
+    .brand-title strong span { color: var(--mint); }
+    .brand-title small {
+      display: block;
+      font-size: 11px;
+      color: #a9bacb;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: #16a584; color: #fff; }
+    .btn-primary:hover { background: #12896e; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: #eef6f4;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.16); }
+    .btn-light {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--line);
+    }
+    .btn-light:hover { border-color: #9ec5b8; background: #f8fcfa; }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+      display: grid;
+      gap: 28px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #111c2a 0%, #1d3c3b 65%, #28634e 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 26px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(57, 207, 178, 0.16);
+      color: #8df0dc;
+      border: 1px solid rgba(57, 207, 178, 0.3);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.18;
+      letter-spacing: -0.6px;
+    }
+    .hero p {
+      margin: 0 0 16px;
+      color: #d6e6e3;
+      font-size: 15px;
+      max-width: 56ch;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .hero-stat strong {
+      display: block;
+      font-size: 24px;
+      color: #5ef0d2;
+      line-height: 1.1;
+    }
+    .hero-stat span {
+      font-size: 12px;
+      color: #d4e3e0;
+    }
+
+    /* Section Card */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(17, 28, 42, 0.04);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .section-head h2 {
+      margin: 0 0 4px;
+      font-size: 21px;
+      letter-spacing: -0.3px;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Mode Switch */
+    .mode-switch {
+      display: inline-flex;
+      background: #edf1ee;
+      padding: 4px;
+      border-radius: 11px;
+      gap: 4px;
+    }
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Step Tabs */
+    .step-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      scrollbar-width: thin;
+    }
+    .step-tab {
+      border: 1px solid var(--line);
+      background: #f8faf8;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .step-tab:hover { border-color: #8cc2b0; color: var(--navy); }
+    .step-tab.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    /* Tour Stage */
+    .tour-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(260px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .device-frame {
+      background: #172434;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #2b3c50;
+      box-shadow: 0 12px 28px rgba(17, 28, 42, 0.14);
+    }
+    .device-frame.is-mobile {
+      max-width: 340px;
+      margin: 0 auto;
+      border-radius: 26px;
+      border-width: 6px;
+      border-color: #1c2a3a;
+    }
+    .frame-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      background: #101926;
+      color: #9bb0c4;
+      font-size: 12px;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #33485e;
+      display: block;
+    }
+    .dots i:nth-child(1) { background: #ef6f6c; }
+    .dots i:nth-child(2) { background: #f4c152; }
+    .dots i:nth-child(3) { background: #4cd495; }
+
+    .shot-stage {
+      position: relative;
+      background: #f5f5f0;
+      line-height: 0;
+    }
+    .shot-stage img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    /* Pulsing Pins */
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(22, 165, 132, 0.65), 0 4px 10px rgba(0,0,0,0.35); }
+      70% { box-shadow: 0 0 0 12px rgba(22, 165, 132, 0), 0 4px 10px rgba(0,0,0,0.35); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 165, 132, 0), 0 4px 10px rgba(0,0,0,0.35); }
+    }
+    .pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 5;
+      animation: pulseRing 2.2s infinite;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .pin:hover, .pin.active {
+      background: #d97706;
+      transform: translate(-50%, -50%) scale(1.18);
+      animation: none;
+      box-shadow: 0 0 0 5px rgba(217, 119, 6, 0.28), 0 6px 14px rgba(0,0,0,0.4);
+    }
+
+    /* Side Info */
+    .tour-side {
+      display: grid;
+      gap: 12px;
+    }
+    .step-summary {
+      padding: 4px 2px 6px;
+    }
+    .step-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--brand);
+    }
+    .step-summary h3 {
+      margin: 4px 0 6px;
+      font-size: 20px;
+      line-height: 1.25;
+    }
+    .step-summary p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .hotspot-card {
+      width: 100%;
+      text-align: left;
+      background: #f8faf8;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .hotspot-card:hover { border-color: #9ec5b8; }
+    .hotspot-card.active {
+      background: #fffbeb;
+      border-color: #d97706;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.12);
+    }
+    .hotspot-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .hotspot-card.active .hotspot-num { background: #d97706; }
+    .hotspot-card strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+      color: var(--navy);
+    }
+    .hotspot-card span {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .tour-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .progress-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .zoom-hint {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* Role Simulator */
+    .role-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .role-btn {
+      border: 2px solid var(--line);
+      background: #f8faf8;
+      border-radius: 12px;
+      padding: 12px 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .role-btn strong {
+      display: block;
+      font-size: 14px;
+      color: var(--navy);
+    }
+    .role-btn small {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .role-btn.active {
+      border-color: var(--brand);
+      background: var(--mint-bg);
+    }
+    .role-note {
+      background: #f3f7f5;
+      border-left: 4px solid var(--brand);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .perm-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .perm-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+      display: grid;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+    .perm-item.yes {
+      border-color: #93d4bf;
+      background: #f3fbf8;
+    }
+    .perm-item.no {
+      opacity: 0.58;
+      background: #f8f9fa;
+    }
+    .perm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: fit-content;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .perm-item.yes .perm-badge { background: #d4f3e8; color: #0f6850; }
+    .perm-item.no .perm-badge { background: #e7ebee; color: #5b6772; }
+    .perm-item strong { font-size: 13px; line-height: 1.3; }
+    .perm-item span { font-size: 12px; color: var(--muted); }
+
+    /* Recipes */
+    .recipes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .recipe {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fafbf9;
+      overflow: hidden;
+    }
+    .recipe summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 15px;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--navy);
+    }
+    .recipe summary::-webkit-details-marker { display: none; }
+    .recipe[open] summary {
+      background: var(--mint-bg);
+      border-bottom: 1px solid #cce7dd;
+    }
+    .recipe ol {
+      margin: 0;
+      padding: 12px 16px 14px 32px;
+      font-size: 13px;
+      color: var(--text);
+      display: grid;
+      gap: 6px;
+    }
+
+    /* CTA Footer */
+    .cta-banner {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .cta-banner h3 { margin: 0 0 4px; font-size: 18px; }
+    .cta-banner p { margin: 0; color: #b9c9d8; font-size: 14px; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(8, 14, 22, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 10px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; }
+      .tour-grid { grid-template-columns: 1fr; }
+      .perm-grid { grid-template-columns: repeat(2, 1fr); }
+      .recipes-grid { grid-template-columns: repeat(2, 1fr); }
+      .role-tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 14px 12px 44px; gap: 18px; }
+      .hero { padding: 20px 18px; }
+      .hero h1 { font-size: 22px; }
+      .section { padding: 16px; }
+      .perm-grid, .recipes-grid { grid-template-columns: 1fr; }
+      .pin { width: 28px; height: 28px; font-size: 12px; }
+    }
+    @media print {
+      .topbar-actions, .mode-switch, .tour-nav, .zoom-hint { display: none !important; }
+      .section { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">NG</div>
+        <div class="brand-title">
+          <strong>Nexo<span>Gestión</span></strong>
+          <small>Guía Visual Interactiva · 2 minutos</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" type="button" onclick="window.print()">Guardar PDF</button>
+        <a class="btn btn-primary" href="/">Probar en vivo →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="hero-badge">SIN LECTURAS LARGAS · CAPTURAS REALES</span>
+        <h1>Aprende a usar Nexo Gestión tocando cada pantalla</h1>
+        <p>Haz clic en los puntos numerados sobre cada captura para ver qué hace cada botón. Si quieres practicar sin riesgo, entra al modo <strong>Simulación</strong> con datos ficticios.</p>
+        <div class="topbar-actions">
+          <a class="btn btn-primary" href="/">Abrir Nexo Gestión →</a>
+          <a class="btn btn-ghost" href="#roles">Simulador de roles</a>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <strong>10</strong>
+          <span>Capturas reales</span>
+        </div>
+        <div class="hero-stat">
+          <strong>4</strong>
+          <span>Roles con permisos</span>
+        </div>
+        <div class="hero-stat">
+          <strong>2 min</strong>
+          <span>Recorrido completo</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. INTERACTIVE TOUR -->
+    <section class="section" id="recorrido">
+      <div class="section-head">
+        <div>
+          <h2>1. Recorrido visual paso a paso</h2>
+          <p>Toca los botones <strong>1, 2, 3</strong> sobre la imagen (o usa las flechas <strong>← →</strong> de tu teclado).</p>
+        </div>
+        <div class="mode-switch" role="tablist" aria-label="Tipo de vista">
+          <button class="mode-btn active" data-mode="desktop" type="button">💻 Computador (8)</button>
+          <button class="mode-btn" data-mode="mobile" type="button">📱 Celular (2)</button>
+        </div>
+      </div>
+
+      <div class="step-tabs" id="stepTabs"></div>
+
+      <div class="tour-grid">
+        <div>
+          <div class="device-frame" id="deviceFrame">
+            <div class="frame-bar">
+              <div class="dots"><i></i><i></i><i></i></div>
+              <span id="frameUrl">nexo-gestion-topaz.vercel.app</span>
+              <span id="frameCount">1 / 8</span>
+            </div>
+            <div class="shot-stage" id="shotStage">
+              <img id="shotImg" src="/manual/01-portada.png" alt="Captura de pantalla de Nexo Gestión" onclick="openZoom()" />
+              <div id="pinsLayer"></div>
+            </div>
+          </div>
+          <div class="zoom-hint">Haz clic en la imagen para verla en pantalla completa.</div>
+        </div>
+
+        <aside class="tour-side">
+          <div class="step-summary">
+            <span class="step-kicker" id="stepKicker">Paso 1 de 8</span>
+            <h3 id="stepTitle"></h3>
+            <p id="stepDesc"></p>
+          </div>
+          <div id="hotspotList" style="display:grid;gap:10px;"></div>
+          <div class="tour-nav">
+            <button class="btn btn-light" type="button" id="prevBtn">← Anterior</button>
+            <span class="progress-text" id="progressText">1 / 8</span>
+            <button class="btn btn-primary" type="button" id="nextBtn">Siguiente →</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. ROLE SIMULATOR -->
+    <section class="section" id="roles">
+      <div class="section-head">
+        <div>
+          <h2>2. Simulador de roles: ¿qué puede hacer cada persona?</h2>
+          <p>Toca un rol para ver al instante qué permisos tiene habilitados en el servidor.</p>
+        </div>
+      </div>
+      <div class="role-tabs" id="roleTabs"></div>
+      <div class="role-note" id="roleNote"></div>
+      <div class="perm-grid" id="permGrid"></div>
+    </section>
+
+    <!-- 3. QUICK RECIPES -->
+    <section class="section" id="recetas">
+      <div class="section-head">
+        <div>
+          <h2>3. ¿Qué necesitas hacer hoy? (3 pasos rápidos)</h2>
+          <p>Abre solo la tarjeta que necesites.</p>
+        </div>
+      </div>
+      <div class="recipes-grid">
+        <details class="recipe" open>
+          <summary>🧪 Practicar sin dañar datos <span>＋</span></summary>
+          <ol>
+            <li>Abre <strong>nexo-gestion-topaz.vercel.app</strong>.</li>
+            <li>Pulsa <strong>Ver simulación con datos ficticios</strong>.</li>
+            <li>Crea, edita o borra libremente: todo se limpia al salir.</li>
+          </ol>
+        </details>
+        <details class="recipe">
+          <summary>📊 Subir un Excel o CSV <span>＋</span></summary>
+          <ol>
+            <li>Entra a <strong>Personas → Importar CSV / Excel</strong>.</li>
+            <li>Descarga la plantilla CSV y llénala (máx. 500 filas).</li>
+            <li>Revisa la vista previa sin errores y pulsa <strong>Importar</strong>.</li>
+          </ol>
+        </details>
+        <details class="recipe">
+          <summary>📵 Contacto sin correo <span>＋</span></summary>
+          <ol>
+            <li>En <strong>Personas</strong>, pulsa <strong>Nueva persona</strong>.</li>
+            <li>Escribe el teléfono (7–15 dígitos) y deja el correo vacío.</li>
+            <li>El sistema evita duplicados por teléfono dentro del equipo.</li>
+          </ol>
+        </details>
+        <details class="recipe">
+          <summary>🔗 Invitar a un colaborador <span>＋</span></summary>
+          <ol>
+            <li>En <strong>Usuarios</strong>, elige el equipo y el rol.</li>
+            <li>Genera el enlace privado (vence en 7 días, un solo uso).</li>
+            <li>Compártelo por privado para que entre o cree su cuenta.</li>
+          </ol>
+        </details>
+        <details class="recipe">
+          <summary>📲 Enviar reporte por WhatsApp <span>＋</span></summary>
+          <ol>
+            <li>Abre <strong>Reportes</strong> y filtra por equipo o fechas si quieres.</li>
+            <li>Pulsa <strong>WhatsApp</strong> o <strong>Telegram</strong>.</li>
+            <li>Solo envía totales numéricos, nunca nombres ni teléfonos.</li>
+          </ol>
+        </details>
+        <details class="recipe">
+          <summary>🛡️ Retirar consentimiento <span>＋</span></summary>
+          <ol>
+            <li>En <strong>Personas</strong>, edita el contacto.</li>
+            <li>Pulsa <strong>Revocar consentimiento</strong> y confirma.</li>
+            <li>Queda en estado <strong>Inactivo / Revocado</strong> con constancia.</li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <section class="cta-banner">
+      <div>
+        <h3>¿Listo para probarlo en vivo?</h3>
+        <p>No necesitas instalar nada. Funciona igual desde tu computador o tu celular.</p>
+      </div>
+      <a class="btn btn-primary" href="/">Abrir Nexo Gestión →</a>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" onclick="closeZoom()" aria-hidden="true">
+    <img id="zoomImg" src="" alt="Vista ampliada" />
+  </div>
+
+  <script>
+    const STEPS = {
+      desktop: [
+        {
+          tab: '1. Entrada',
+          kicker: 'Paso 1 de 8 · Acceso',
+          title: 'Tres formas de entrar',
+          desc: 'Usa tu cuenta compartida, prueba en Simulación o abre un espacio personal.',
+          url: 'nexo-gestion-topaz.vercel.app',
+          img: '/manual/01-portada.png',
+          pins: [
+            { x: 50, y: 48, t: 'Entrar o crear cuenta', d: 'Accede con tu usuario/correo o crea tu espacio en la nube.' },
+            { x: 50, y: 70, t: 'Espacio personal', d: 'Sin cuenta: guarda datos solo en ese navegador.' },
+            { x: 50, y: 81, t: 'Simulación segura', d: 'Datos ficticios para aprender sin tocar la base real.' }
+          ]
+        },
+        {
+          tab: '2. Resumen',
+          kicker: 'Paso 2 de 8 · Tablero',
+          title: 'Todo tu estado de un vistazo',
+          desc: 'Indicadores reales al instante: personas, activos, equipos y tareas vencidas.',
+          url: 'nexo-gestion-topaz.vercel.app · Resumen',
+          img: '/manual/02-resumen.png',
+          pins: [
+            { x: 56, y: 34, t: '4 indicadores clave', d: 'Se calculan en vivo con tus registros guardados.' },
+            { x: 91, y: 20, t: 'Alta rápida', d: 'Registra una persona nueva desde cualquier lugar del inicio.' },
+            { x: 82, y: 63, t: 'Distribución por zona', d: 'Ve dónde se concentran tus contactos sin exponer domicilios.' }
+          ]
+        },
+        {
+          tab: '3. Equipos',
+          kicker: 'Paso 3 de 8 · Organización',
+          title: 'Crea tus frentes de trabajo',
+          desc: 'Agrupa personas, tareas y permisos por área (Logística, Norte, etc.).',
+          url: 'nexo-gestion-topaz.vercel.app · Equipos',
+          img: '/manual/03-equipos.png',
+          pins: [
+            { x: 45, y: 52, t: 'Nombre del equipo', d: 'Si lo renombras después, todo se actualiza automáticamente.' },
+            { x: 29, y: 75, t: 'Guardar equipo', d: 'Solo el administrador puede crear, editar o borrar equipos.' },
+            { x: 58, y: 90, t: 'Tarjetas de resumen', d: 'Muestran cuántas personas y miembros pertenecen a cada equipo.' }
+          ]
+        },
+        {
+          tab: '4. Mapa',
+          kicker: 'Paso 4 de 8 · Territorio',
+          title: 'Mapa agregado de Colombia',
+          desc: 'Haz clic en el mapa o elige ciudad para ubicar radios operativos aproximados.',
+          url: 'nexo-gestion-topaz.vercel.app · Territorio',
+          img: '/manual/04-territorio.png',
+          pins: [
+            { x: 60, y: 59, t: 'Círculos y resumen', d: 'Toca un área para ver registros visibles y tareas abiertas.' },
+            { x: 27, y: 48, t: 'Zoom del mapa', d: 'Acércate con + / −; nunca se muestran domicilios privados.' },
+            { x: 10, y: 53, t: 'Sección Territorio', d: 'Al hacer clic en el mapa el admin carga coordenadas directo.' }
+          ]
+        },
+        {
+          tab: '5. Usuarios',
+          kicker: 'Paso 5 de 8 · Permisos',
+          title: 'Controla quién ve qué',
+          desc: 'Cada colaborador entra únicamente a los equipos que le asignes.',
+          url: 'nexo-gestion-topaz.vercel.app · Usuarios',
+          img: '/manual/05-usuarios.png',
+          pins: [
+            { x: 44, y: 54, t: 'Nombre y correo', d: 'En espacios nube generas un enlace privado de un solo uso.' },
+            { x: 40, y: 75, t: 'Rol del miembro', d: 'Elige Administrador, Coordinador, Operador o Lector.' },
+            { x: 32, y: 92, t: 'Equipos permitidos', d: 'Marca las casillas: el servidor bloquea el acceso a otros equipos.' }
+          ]
+        },
+        {
+          tab: '6. Personas',
+          kicker: 'Paso 6 de 8 · Contactos y Excel',
+          title: 'Carga individual o masiva validada',
+          desc: 'Registra contactos con consentimiento o importa hasta 500 filas desde CSV/Excel.',
+          url: 'nexo-gestion-topaz.vercel.app · Personas',
+          img: '/manual/06-personas.png',
+          pins: [
+            { x: 52, y: 16, t: 'Buscar y filtrar', d: 'Encuentra por nombre, teléfono, equipo, zona o estado.' },
+            { x: 58, y: 59, t: 'Vista previa segura', d: 'Si una fila tiene error, el lote completo se cancela antes de guardar.' },
+            { x: 45, y: 90, t: 'Lista y consentimiento', d: 'Correo opcional si hay teléfono; botón de revocar al editar.' }
+          ]
+        },
+        {
+          tab: '7. Actividades',
+          kicker: 'Paso 7 de 8 · Seguimiento',
+          title: 'Tareas claras con responsable',
+          desc: 'Asigna fecha, prioridad, zona y notas, y avanza estados con un clic.',
+          url: 'nexo-gestion-topaz.vercel.app · Actividades',
+          img: '/manual/07-actividades.png',
+          pins: [
+            { x: 91, y: 20, t: 'Nueva actividad', d: 'Solo lista responsables activos que pertenezcan al equipo.' },
+            { x: 62, y: 35, t: 'Filtros y CSV', d: 'Filtra por Vencidas, Mis actividades o Sin asignar y exporta.' },
+            { x: 89, y: 55, t: 'Avance rápido', d: 'Un clic pasa de Pendiente a En progreso o Completada.' }
+          ]
+        },
+        {
+          tab: '8. Reportes',
+          kicker: 'Paso 8 de 8 · Compartir',
+          title: 'Reportes listos en dos clics',
+          desc: 'Descarga para Excel o comparte el resumen numérico por WhatsApp o Telegram.',
+          url: 'nexo-gestion-topaz.vercel.app · Reportes',
+          img: '/manual/08-reportes.png',
+          pins: [
+            { x: 42, y: 16, t: 'Filtros y CSV', d: 'Recorta por equipo o fechas y descarga Personas o Actividades.' },
+            { x: 46, y: 44, t: 'Privacidad por defecto', d: 'El texto incluye solo conteos: nunca nombres ni teléfonos.' },
+            { x: 38, y: 56, t: 'Enviar o imprimir', d: 'Abre WhatsApp, Telegram, copia el texto o imprime a PDF.' }
+          ]
+        }
+      ],
+      mobile: [
+        {
+          tab: '1. Menú móvil',
+          kicker: 'Celular 1 de 2 · Navegación',
+          title: 'Todo el menú en tu pulgar',
+          desc: 'El menú se abre desde arriba a la izquierda y se desplaza sin mover el fondo.',
+          url: 'Celular · Menú',
+          img: '/manual/09-movil-menu.png',
+          pins: [
+            { x: 38, y: 32, t: 'Acceso rápido', d: 'Todas las secciones con botones grandes y claros.' },
+            { x: 60, y: 6, t: 'Cerrar menú', d: 'Toca la X o fuera del menú para volver a tu pantalla.' },
+            { x: 35, y: 94, t: 'Tu sesión activa', d: 'Siempre ves qué cuenta y modo estás usando.' }
+          ]
+        },
+        {
+          tab: '2. Tarjetas',
+          kicker: 'Celular 2 de 2 · Lectura fácil',
+          title: 'Tablas convertidas en tarjetas',
+          desc: 'Sin deslizar hacia los lados: cada persona y actividad cabe completa en pantalla.',
+          url: 'Celular · Personas',
+          img: '/manual/10-movil-tarjetas.png',
+          pins: [
+            { x: 50, y: 33, t: 'Filtros ordenados', d: 'Buscador, filtros y botones adaptados al ancho del teléfono.' },
+            { x: 50, y: 60, t: 'Tarjeta completa', d: 'Nombre, correo, teléfono, equipo, zona y estado juntos.' },
+            { x: 80, y: 78, t: 'Acciones directas', d: 'Edita o elimina con un toque (según tu rol).' }
+          ]
+        }
+      ]
+    };
+
+    const ROLES = [
+      {
+        id: 'admin',
+        name: 'Administrador',
+        short: 'Control total',
+        note: 'Ideal para el dueño o director general. Ve toda la organización y configura equipos, mapa, usuarios y copias.',
+        perms: [true, true, true, true, true, true, true, true]
+      },
+      {
+        id: 'coordinator',
+        name: 'Coordinador',
+        short: 'Líder de equipo',
+        note: 'Ideal para jefes de zona o área. Gestiona personas, tareas e historial únicamente de sus equipos asignados.',
+        perms: [false, true, true, true, true, true, false, false]
+      },
+      {
+        id: 'operator',
+        name: 'Operador',
+        short: 'Registro diario',
+        note: 'Ideal para quienes cargan contactos y actualizan tareas en campo. No puede borrar registros ni ver otros equipos.',
+        perms: [false, true, true, true, false, false, false, false]
+      },
+      {
+        id: 'reader',
+        name: 'Lector',
+        short: 'Solo consulta',
+        note: 'Ideal para directivos o veedores que solo necesitan revisar indicadores y reportes de sus equipos.',
+        perms: [false, true, false, false, false, false, false, false]
+      }
+    ];
+
+    const PERM_LABELS = [
+      ['Ver toda la organización', 'Acceso a todos los equipos sin filtro.'],
+      ['Consultar y exportar reportes', 'Solo de los equipos asignados.'],
+      ['Registrar y editar datos', 'Personas y actividades de sus equipos.'],
+      ['Importar Excel / CSV', 'Carga validada hasta 500 filas.'],
+      ['Eliminar registros', 'Borrado definitivo en sus equipos.'],
+      ['Ver Historial (auditoría)', 'Admin ve todo; Coordinador sus equipos.'],
+      ['Configurar zonas en mapa', 'Crear o mover áreas en Colombia.'],
+      ['Usuarios, copias y Telegram', 'Invitaciones, backups y alertas diarias.']
+    ];
+
+    let mode = 'desktop';
+    let stepIndex = 0;
+    let activePin = 0;
+    let activeRole = 'admin';
+
+    function renderTour() {
+      const list = STEPS[mode];
+      const step = list[stepIndex];
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+
+      const tabsEl = document.getElementById('stepTabs');
+      tabsEl.innerHTML = list.map((s, i) =>
+        `<button class="step-tab ${i === stepIndex ? 'active' : ''}" type="button" onclick="goStep(${i})">${s.tab}</button>`
+      ).join('');
+
+      const frame = document.getElementById('deviceFrame');
+      frame.classList.toggle('is-mobile', mode === 'mobile');
+      document.getElementById('frameUrl').textContent = step.url;
+      document.getElementById('frameCount').textContent = `${stepIndex + 1} / ${list.length}`;
+
+      const img = document.getElementById('shotImg');
+      img.src = step.img;
+      img.alt = step.title;
+
+      const pinsEl = document.getElementById('pinsLayer');
+      pinsEl.innerHTML = step.pins.map((p, i) =>
+        `<button class="pin ${i === activePin ? 'active' : ''}" type="button" style="left:${p.x}%;top:${p.y}%;" aria-label="Ver detalle ${i + 1}: ${p.t}" onclick="selectPin(${i})">${i + 1}</button>`
+      ).join('');
+
+      document.getElementById('stepKicker').textContent = step.kicker;
+      document.getElementById('stepTitle').textContent = step.title;
+      document.getElementById('stepDesc').textContent = step.desc;
+
+      const listEl = document.getElementById('hotspotList');
+      listEl.innerHTML = step.pins.map((p, i) =>
+        `<button class="hotspot-card ${i === activePin ? 'active' : ''}" type="button" onclick="selectPin(${i})">
+          <span class="hotspot-num">${i + 1}</span>
+          <div><strong>${p.t}</strong><span>${p.d}</span></div>
+        </button>`
+      ).join('');
+
+      document.getElementById('progressText').textContent = `${stepIndex + 1} / ${list.length}`;
+      document.getElementById('prevBtn').disabled = stepIndex === 0;
+      document.getElementById('nextBtn').textContent = stepIndex === list.length - 1 ? 'Ver inicio ↺' : 'Siguiente →';
+    }
+
+    function goStep(i) {
+      stepIndex = i;
+      activePin = 0;
+      renderTour();
+    }
+
+    function selectPin(i) {
+      activePin = i;
+      renderTour();
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mode = btn.dataset.mode;
+        stepIndex = 0;
+        activePin = 0;
+        renderTour();
+      });
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (stepIndex > 0) goStep(stepIndex - 1);
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      const list = STEPS[mode];
+      goStep(stepIndex < list.length - 1 ? stepIndex + 1 : 0);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeZoom();
+      if (e.key === 'ArrowRight') {
+        const list = STEPS[mode];
+        if (stepIndex < list.length - 1) goStep(stepIndex + 1);
+      }
+      if (e.key === 'ArrowLeft' && stepIndex > 0) goStep(stepIndex - 1);
+    });
+
+    function openZoom() {
+      const step = STEPS[mode][stepIndex];
+      document.getElementById('zoomImg').src = step.img;
+      document.getElementById('lightbox').classList.add('open');
+      document.getElementById('lightbox').setAttribute('aria-hidden', 'false');
+    }
+
+    function closeZoom() {
+      document.getElementById('lightbox').classList.remove('open');
+      document.getElementById('lightbox').setAttribute('aria-hidden', 'true');
+    }
+
+    function renderRoles() {
+      const role = ROLES.find(r => r.id === activeRole);
+      document.getElementById('roleTabs').innerHTML = ROLES.map(r =>
+        `<button class="role-btn ${r.id === activeRole ? 'active' : ''}" type="button" onclick="selectRole('${r.id}')">
+          <strong>${r.name}</strong>
+          <small>${r.short}</small>
+        </button>`
+      ).join('');
+
+      document.getElementById('roleNote').textContent = role.note;
+
+      document.getElementById('permGrid').innerHTML = PERM_LABELS.map(([title, sub], i) => {
+        const ok = role.perms[i];
+        return `<div class="perm-item ${ok ? 'yes' : 'no'}">
+          <span class="perm-badge">${ok ? '✓ Sí puede' : '✕ No habilitado'}</span>
+          <strong>${title}</strong>
+          <span>${sub}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function selectRole(id) {
+      activeRole = id;
+      renderRoles();
+    }
+
+    renderTour();
+    renderRoles();
+  </script>
+</body>
+</html>

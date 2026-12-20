@@ -203,6 +203,7 @@ function Login({onDemo,onPersonal,onRecover,online,invited,verifying}){
    <button className="secondary full" type="button" onClick={onPersonal}>Abrir espacio personal</button>
    <p>El espacio sin cuenta se guarda en este navegador.</p>
    <button className="secondary full" type="button" onClick={onDemo}>Ver simulación con datos ficticios</button>
+   <a className="secondary full" href="/manual.html" target="_blank" rel="noopener noreferrer" style={{textDecoration:'none',textAlign:'center'}}>Ver guía interactiva de uso</a>
   </div>}
  </form></main>;
 }
