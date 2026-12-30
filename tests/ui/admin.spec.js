@@ -18,7 +18,7 @@ test('published administrator can access management pages without modifying data
  await page.getByRole('button',{name:'Usuarios',exact:true}).click();await expect(page.getByRole('heading',{name:'Usuarios y permisos'})).toBeVisible();await expect(page.getByRole('cell',{name:'adminnexo@example.invalid',exact:false})).toBeVisible();
  await page.getByRole('button',{name:'Equipos',exact:true}).click();await expect(page.getByRole('heading',{name:'Coordinación',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Historial',exact:true}).click();await expect(page.getByRole('heading',{name:'Historial de cambios'})).toBeVisible();await expect(page.getByRole('button',{name:'Actualizar historial'})).toBeVisible();
- await page.getByRole('button',{name:'Territorio',exact:true}).click();await expect(page.getByRole('region',{name:'Mapa de zonas operativas de Colombia'})).toBeVisible();await expect(page.getByText('Todavía no hay zonas ubicadas.',{exact:false})).toBeVisible();
+ await page.getByRole('button',{name:'Territorio',exact:true}).click();await expect(page.getByRole('region',{name:'Mapa de zonas operativas de Colombia'})).toBeVisible();await expect(page.getByRole('heading',{name:'Ciudad de operación y comunas',exact:true})).toBeVisible();await expect(page.getByRole('columnheader',{name:'COMUNA / ZONA',exact:true})).toBeVisible();
  await page.screenshot({path:'test-results/production-territory.png',fullPage:true});await page.getByRole('button',{name:'Configuración',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Cambiar acceso',exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Copias de datos',exact:true})).toBeVisible();
