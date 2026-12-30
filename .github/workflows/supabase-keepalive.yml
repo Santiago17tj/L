@@ -1,0 +1,44 @@
+name: Supabase Keepalive
+
+on:
+  schedule:
+    # Every 3 days at 14:30 UTC (09:30 AM Colombia) — staggered against Vercel Schedule (every 2 days)
+    - cron: '30 14 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-keepalive
+  cancel-in-progress: false
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Ping Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          node --input-type=module -e '
+            import { runSupabaseKeepalive } from "./lib/keepalive.js";
+            const url = process.env.SUPABASE_URL;
+            const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+            if (!url || !publishableKey) {
+              console.error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY GitHub Actions secrets.");
+              process.exit(1);
+            }
+            const result = await runSupabaseKeepalive({ url, publishableKey });
+            console.log("[keepalive:github]", JSON.stringify(result));
+          '
