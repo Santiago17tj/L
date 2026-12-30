@@ -17,10 +17,24 @@ const aliases = {
   email: 'email',
   zona: 'zone',
   zone: 'zone',
+  comuna: 'zone',
+  'comuna / zona': 'zone',
+  'comuna zona': 'zone',
+  barrio: 'neighborhood',
+  'barrio / vereda': 'neighborhood',
+  vereda: 'neighborhood',
+  neighborhood: 'neighborhood',
+  edad: 'age',
+  age: 'age',
   equipo: 'team',
   team: 'team',
   estado: 'status',
   status: 'status',
+  confirmacion: 'participation',
+  'confirmacion de participacion': 'participation',
+  participacion: 'participation',
+  asistencia: 'participation',
+  participation: 'participation',
   consentimiento: 'consent',
   consent: 'consent',
   'fecha consentimiento': 'consent_at',
@@ -88,11 +102,41 @@ export function validateImport(matrix, { teams, zones, existing = [], now = new 
       }
 
       if (!teams.includes(data.team)) errors.push('Equipo inexistente o sin acceso');
-      if (!zones.includes(data.zone)) errors.push('Zona inexistente');
+      if (!zones.includes(data.zone)) errors.push('Comuna / Zona inexistente');
+
+      data.neighborhood = (data.neighborhood || '').trim();
+      if (data.neighborhood.length > 100) {
+        errors.push('Barrio demasiado largo (máx. 100 caracteres)');
+      }
+
+      if (data.age !== undefined && data.age !== '') {
+        const parsedAge = Number(data.age);
+        if (!Number.isInteger(parsedAge) || parsedAge < 14 || parsedAge > 120) {
+          errors.push('Edad inválida (14 a 120)');
+        }
+        data.age = parsedAge;
+      } else {
+        data.age = null;
+      }
 
       data.status = data.status || 'Activo';
       if (!['Activo', 'Pendiente', 'Inactivo'].includes(data.status)) {
         errors.push('Estado inválido');
+      }
+
+      const rawParticipation = normalize(data.participation || '');
+      const participationMap = {
+        '': 'Por confirmar',
+        'por confirmar': 'Por confirmar',
+        si: 'Sí',
+        'tal vez': 'Tal vez',
+        talvez: 'Tal vez',
+        no: 'No',
+      };
+      if (!(rawParticipation in participationMap)) {
+        errors.push('Confirmación inválida (Sí, Tal vez, No)');
+      } else {
+        data.participation = participationMap[rawParticipation];
       }
 
       data.consent = ['si', 'true', '1'].includes(normalize(data.consent));

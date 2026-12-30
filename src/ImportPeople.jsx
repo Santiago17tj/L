@@ -58,7 +58,7 @@ export default function ImportPeople({ teams, zones, existing, onImport }) {
 
   function template() {
     const csv =
-      '\uFEFFNombre;Teléfono;Correo;Zona;Equipo;Estado;Consentimiento;Fecha consentimiento;Finalidad\r\n';
+      '\uFEFFNombre;Teléfono;Correo;Edad;Comuna;Barrio;Equipo;Estado;Confirmación;Consentimiento;Fecha consentimiento;Finalidad\r\n';
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;

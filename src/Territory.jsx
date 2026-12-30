@@ -1,26 +1,29 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import {
+  COLOMBIA_CITIES,
+  CITY_COMUNAS,
+  BARRANCABERMEJA_CORREGIMIENTOS,
+} from './data/colombia';
 
-const CITIES = [
-  { name: 'Bogotá D.C.', lat: 4.6534, lon: -74.0836 },
-  { name: 'Medellín', lat: 6.2442, lon: -75.5812 },
-  { name: 'Cali', lat: 3.4516, lon: -76.532 },
-  { name: 'Barranquilla', lat: 10.9685, lon: -74.7813 },
-  { name: 'Cartagena', lat: 10.391, lon: -75.4794 },
-  { name: 'Bucaramanga', lat: 7.1193, lon: -73.1227 },
-  { name: 'Cúcuta', lat: 7.8939, lon: -72.5078 },
-  { name: 'Pereira', lat: 4.8133, lon: -75.6961 },
-  { name: 'Manizales', lat: 5.0689, lon: -75.5174 },
-  { name: 'Ibagué', lat: 4.4389, lon: -75.2322 },
-  { name: 'Pasto', lat: 1.2136, lon: -77.2811 },
-  { name: 'Villavicencio', lat: 4.142, lon: -73.6266 },
-  { name: 'Santa Marta', lat: 11.2408, lon: -74.199 },
-  { name: 'Montería', lat: 8.7479, lon: -75.8814 },
-  { name: 'Neiva', lat: 2.9273, lon: -75.2819 },
-];
+function detectFocusCity(zones = []) {
+  for (const z of zones) {
+    const m = String(z.municipality || '').toLowerCase();
+    const match = COLOMBIA_CITIES.find(c => m.includes(c.name.toLowerCase()));
+    if (match) return match.name;
+  }
+  return 'Barrancabermeja';
+}
 
-export default function Territory({ zones, people, tasks = [], admin, onSave, onDeleteZone = null }) {
+export default function Territory({
+  zones,
+  people,
+  tasks = [],
+  admin,
+  onSave,
+  onDeleteZone = null,
+}) {
   const node = useRef(null);
   const map = useRef(null);
   const layers = useRef(null);
@@ -28,13 +31,14 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
   const adminRef = useRef(admin);
   adminRef.current = admin;
 
+  const [focusCity, setFocusCity] = useState(() => detectFocusCity(zones));
   const [selected, setSelected] = useState('');
   const [newName, setNewName] = useState('');
   const [cityRef, setCityRef] = useState('');
   const [municipality, setMunicipality] = useState('');
   const [lat, setLat] = useState('');
   const [lon, setLon] = useState('');
-  const [radius, setRadius] = useState(2000);
+  const [radius, setRadius] = useState(1500);
   const [previewActive, setPreviewActive] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -66,7 +70,7 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
       setLon(String(clickLon));
       setCityRef('');
       setPreviewActive(true);
-      setMessage('Punto seleccionado en el mapa. Confirma el radio y pulsa Guardar zona.');
+      setMessage('Punto seleccionado en el mapa. Confirma el radio y pulsa Guardar comuna / zona.');
     });
 
     return () => {
@@ -81,9 +85,11 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
     for (const z of zones) {
       if (z.lat == null || z.lon == null) continue;
       const count = people.filter(p => p.zone === z.name).length;
-      const openTasks = tasks.filter(t => t.zone === z.name && t.status !== 'Completada').length;
+      const openTasks = tasks.filter(
+        t => t.zone === z.name && t.status !== 'Completada' && t.status !== 'Verificada'
+      ).length;
       const content = document.createElement('div');
-      content.textContent = `${z.name} · ${z.municipality || 'Zona operativa'} · ${count} registros visibles · ${openTasks} actividades abiertas`;
+      content.textContent = `${z.name} · ${z.municipality || 'Comuna operativa'} · ${count} registros visibles · ${openTasks} actividades abiertas`;
       L.circle([z.lat, z.lon], {
         radius: z.radius,
         color: '#28634e',
@@ -93,7 +99,7 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
         .addTo(layers.current);
     }
     if (layers.current.getLayers().length) {
-      map.current.fitBounds(layers.current.getBounds(), { padding: [35, 35], maxZoom: 13 });
+      map.current.fitBounds(layers.current.getBounds(), { padding: [35, 35], maxZoom: 14 });
     }
     map.current.invalidateSize();
   }, [zones, people, tasks]);
@@ -122,23 +128,54 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
     }
   }, [previewActive, lat, lon]);
 
+  function focusOnCity(cityName) {
+    setFocusCity(cityName);
+    const city = COLOMBIA_CITIES.find(c => c.name === cityName);
+    if (city && map.current) {
+      map.current.setView([city.lat, city.lon], 13);
+      setMessage(`Mapa centrado en ${city.name}.`);
+    }
+  }
+
+  async function loadPresetList(list, label) {
+    if (!list?.length) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      for (const item of list) {
+        await onSave({
+          name: item.name,
+          municipality: item.municipality,
+          lat: item.lat,
+          lon: item.lon,
+          radius: item.radius,
+        });
+      }
+      setMessage(`${label} cargadas en el mapa.`);
+    } catch (err) {
+      setMessage(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function choose(name) {
     setSelected(name);
     setCityRef('');
     setPreviewActive(false);
     const z = zones.find(item => item.name === name);
-    setMunicipality(z?.municipality || '');
+    setMunicipality(z?.municipality || focusCity);
     setLat(z?.lat ?? '');
     setLon(z?.lon ?? '');
-    setRadius(z?.radius || 2000);
+    setRadius(z?.radius || 1500);
     if (z?.lat != null && z?.lon != null && map.current) {
-      map.current.setView([z.lat, z.lon], 12);
+      map.current.setView([z.lat, z.lon], 13);
     }
   }
 
   function applyCity(cityName) {
     setCityRef(cityName);
-    const city = CITIES.find(c => c.name === cityName);
+    const city = COLOMBIA_CITIES.find(c => c.name === cityName);
     if (!city) return;
     setMunicipality(city.name);
     setLat(String(city.lat));
@@ -146,7 +183,7 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
     setPreviewActive(true);
     setMessage(`Centro aproximado de ${city.name} cargado. Ajusta el radio o haz clic en el mapa.`);
     if (map.current) {
-      map.current.setView([city.lat, city.lon], 12);
+      map.current.setView([city.lat, city.lon], 13);
     }
   }
 
@@ -182,7 +219,11 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
 
   async function removeSelectedZone() {
     if (!selected || selected === '__new' || !onDeleteZone) return;
-    if (!window.confirm(`¿Eliminar la zona "${selected}"? Solo se puede borrar si no tiene personas ni actividades.`)) {
+    if (
+      !window.confirm(
+        `¿Eliminar la comuna / zona "${selected}"? Solo se puede borrar si no tiene personas ni actividades.`
+      )
+    ) {
       return;
     }
     setBusy(true);
@@ -206,6 +247,7 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
     selected && selected !== '__new'
       ? people.some(p => p.zone === selected) || tasks.some(t => t.zone === selected)
       : false;
+  const presets = CITY_COMUNAS[focusCity];
 
   return (
     <>
@@ -213,11 +255,63 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
         <div>
           <h1>Territorio</h1>
           <p>
-            Colombia · zonas operativas agregadas. Los círculos son áreas aproximadas configuradas
-            por la organización, no límites administrativos ni ubicaciones de personas.
+            Colombia · comunas y zonas operativas agregadas. Los círculos son áreas aproximadas
+            configuradas por la organización, no límites oficiales ni domicilios de personas.
           </p>
         </div>
       </div>
+
+      {admin && (
+        <section className="panel settings-panel">
+          <h2>Ciudad de operación y comunas</h2>
+          <div className="city-preset-bar">
+            <label>
+              Ciudad de operación
+              <select
+                aria-label="Ciudad de operación"
+                value={focusCity}
+                onChange={e => focusOnCity(e.target.value)}
+              >
+                {COLOMBIA_CITIES.map(c => (
+                  <option key={c.name} value={c.name}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="share-actions">
+              {presets && (
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={busy}
+                  onClick={() => loadPresetList(presets, `Comunas de ${focusCity}`)}
+                >
+                  Cargar comunas de {focusCity} ({presets.length})
+                </button>
+              )}
+              {focusCity === 'Barrancabermeja' && (
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={busy}
+                  onClick={() =>
+                    loadPresetList(
+                      BARRANCABERMEJA_CORREGIMIENTOS,
+                      'Corregimientos de Barrancabermeja'
+                    )
+                  }
+                >
+                  Agregar corregimientos ({BARRANCABERMEJA_CORREGIMIENTOS.length})
+                </button>
+              )}
+            </div>
+          </div>
+          <p className="muted" style={{ marginTop: 10, fontSize: 12 }}>
+            Al cambiar de ciudad o guardar comunas, el mapa se centra automáticamente en ella.
+          </p>
+        </section>
+      )}
 
       <section className="panel settings-panel">
         <div
@@ -234,15 +328,15 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
         {!zones.some(z => z.lat != null) && (
           <p className="notice">
             Todavía no hay zonas ubicadas. Un administrador debe indicar el municipio y centro
-            aproximado de cada zona.
+            aproximado de cada comuna o zona.
           </p>
         )}
         <div className="table-scroll">
           <table className="responsive-table">
             <thead>
               <tr>
-                <th>ZONA</th>
-                <th>MUNICIPIO</th>
+                <th>COMUNA / ZONA</th>
+                <th>CIUDAD</th>
                 <th>REGISTROS VISIBLES</th>
                 <th>ACTIVIDADES ABIERTAS</th>
                 <th>MAPA</th>
@@ -252,13 +346,13 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
               {zones.map(z => {
                 const count = people.filter(p => p.zone === z.name).length;
                 const openTasks = tasks.filter(
-                  t => t.zone === z.name && t.status !== 'Completada'
+                  t => t.zone === z.name && t.status !== 'Completada' && t.status !== 'Verificada'
                 ).length;
                 const pct = totalVisible ? Math.round((count * 100) / totalVisible) : 0;
                 return (
                   <tr key={z.name}>
-                    <td data-label="Zona">{z.name}</td>
-                    <td data-label="Municipio">{z.municipality || 'Por definir'}</td>
+                    <td data-label="Comuna / Zona">{z.name}</td>
+                    <td data-label="Ciudad">{z.municipality || 'Por definir'}</td>
                     <td data-label="Registros visibles">
                       {totalVisible ? `${count} (${pct}%)` : '0'}
                     </td>
@@ -274,9 +368,9 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
 
       {admin && (
         <section className="panel settings-panel">
-          <h2>Ubicar zona</h2>
+          <h2>Ubicar comuna / zona</h2>
           <p>
-            Usa un centro de área pública o zona operativa; nunca un domicilio individual. Puedes
+            Usa un centro de área pública o comuna operativa; nunca un domicilio individual. Puedes
             hacer clic en el mapa, elegir una ciudad de referencia o dejar ambas coordenadas vacías
             para quitar su ubicación.
           </p>
@@ -284,8 +378,8 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
             <label>
               Zona
               <select required value={selected} onChange={e => choose(e.target.value)}>
-                <option value="">Selecciona una zona</option>
-                <option value="__new">Crear zona</option>
+                <option value="">Selecciona una comuna / zona</option>
+                <option value="__new">Crear comuna / zona</option>
                 {zones.map(z => (
                   <option key={z.name}>{z.name}</option>
                 ))}
@@ -298,6 +392,7 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
                   required
                   minLength={2}
                   maxLength={80}
+                  placeholder="Ej. Comuna 1 o Centro"
                   value={newName}
                   onChange={e => setNewName(e.target.value)}
                 />
@@ -311,7 +406,7 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
                 onChange={e => applyCity(e.target.value)}
               >
                 <option value="">Elegir ciudad de Colombia…</option>
-                {CITIES.map(c => (
+                {COLOMBIA_CITIES.map(c => (
                   <option key={c.name} value={c.name}>
                     {c.name}
                   </option>
@@ -375,7 +470,12 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
                 Guardar zona
               </button>
               {(lat !== '' || lon !== '') && (
-                <button type="button" className="secondary" disabled={busy} onClick={clearCoordinates}>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={busy}
+                  onClick={clearCoordinates}
+                >
                   Quitar coordenadas
                 </button>
               )}
@@ -386,7 +486,7 @@ export default function Territory({ zones, people, tasks = [], admin, onSave, on
                   disabled={busy || selectedInUse}
                   title={
                     selectedInUse
-                      ? 'Reasigna las personas o actividades antes de eliminar esta zona.'
+                      ? 'Reasigna las personas o actividades antes de eliminar esta comuna / zona.'
                       : undefined
                   }
                   onClick={removeSelectedZone}

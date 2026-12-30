@@ -13,11 +13,11 @@ test('personal workspace retains records and reports export only the selected te
  await page.getByRole('button',{name:'Nueva actividad'}).click();
  await page.getByLabel('Nombre de actividad').fill('Actividad personal de prueba');
  await page.getByRole('button',{name:'Guardar actividad'}).click();
- await expect(page.getByText('Actividad personal de prueba',{exact:true})).toBeVisible();
+ await expect(page.getByText('Actividad personal de prueba',{exact:true}).first()).toBeVisible();
  await page.reload();
  await page.getByRole('button',{name:'Abrir espacio personal'}).click();
  await go('Actividades');
- await expect(page.getByText('Actividad personal de prueba',{exact:true})).toBeVisible();
+ await expect(page.getByText('Actividad personal de prueba',{exact:true}).first()).toBeVisible();
  await go('Equipos');
  await page.getByLabel('Nombre del equipo').fill('Equipo adicional');
  await page.getByRole('button',{name:'Guardar equipo'}).click();
@@ -27,7 +27,7 @@ test('personal workspace retains records and reports export only the selected te
  await page.getByLabel('Nombre de actividad').fill('Actividad de otro equipo');
  await page.getByLabel('Equipo responsable').selectOption('Equipo adicional');
  await page.getByRole('button',{name:'Guardar actividad'}).click();
- await expect(page.getByText('Actividad de otro equipo',{exact:true})).toBeVisible();
+ await expect(page.getByText('Actividad de otro equipo',{exact:true}).first()).toBeVisible();
  await go('Reportes');
  await page.getByLabel('Equipo del reporte').selectOption('Equipo adicional');
  await page.getByLabel('Hasta',{exact:true}).fill('2000-01-01');

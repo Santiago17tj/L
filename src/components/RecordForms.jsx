@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import Dialog from './Dialog';
 import { listConsentHistory } from '../services/backend';
+import { barriosForComuna } from '../data/colombia';
+import { ageGroup } from '../ageStats';
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
 
@@ -32,6 +34,9 @@ export function PersonModal({
       ? {
           ...initial,
           email: initial.email || '',
+          neighborhood: initial.neighborhood || '',
+          age: initial.age ?? '',
+          participation: initial.participation || 'Por confirmar',
           consent_at:
             (initial.consent_at
               ? new Date(initial.consent_at).toLocaleDateString('en-CA', {
@@ -43,9 +48,12 @@ export function PersonModal({
           name: '',
           phone: '',
           email: '',
+          age: '',
           zone: zones[0] || '',
+          neighborhood: '',
           team: teams[0] || '',
           status: 'Activo',
+          participation: 'Por confirmar',
           consent: false,
           consent_at: today(),
           consent_purpose: 'Gestión administrativa de contactos y coordinación operativa',
@@ -73,6 +81,8 @@ export function PersonModal({
 
   const field = (k, v) => setData(d => ({ ...d, [k]: v }));
   const wasRevoked = Boolean(initial && (initial.consent === false || initial.consent_revoked_at));
+  const barrioSuggestions = barriosForComuna(data.zone);
+  const ageGroupLabel = data.age !== '' && data.age != null ? ageGroup(Number(data.age)) : '';
 
   function submit(e) {
     e.preventDefault();
@@ -90,13 +100,25 @@ export function PersonModal({
       setError('Revisa el formato del correo electrónico o déjalo vacío.');
       return;
     }
+    const rawAge = data.age === '' || data.age == null ? '' : String(data.age).trim();
+    let parsedAge = null;
+    if (rawAge !== '') {
+      parsedAge = Number(rawAge);
+      if (!Number.isInteger(parsedAge) || parsedAge < 14 || parsedAge > 120) {
+        setError('La edad debe ser un número entero entre 14 y 120 años.');
+        return;
+      }
+    }
     onSave({
       name: data.name.trim(),
       phone: data.phone.trim(),
       email: cleanEmail,
+      age: parsedAge,
       zone: data.zone,
+      neighborhood: (data.neighborhood || '').trim(),
       team: data.team,
       status: data.status,
+      participation: data.participation || 'Por confirmar',
       consent: Boolean(data.consent),
       consent_at: new Date(data.consent_at + 'T12:00:00Z').toISOString(),
       consent_purpose: data.consent_purpose.trim(),
@@ -141,12 +163,49 @@ export function PersonModal({
               />
             </label>
             <label>
-              Zona
-              <select required value={data.zone} onChange={e => field('zone', e.target.value)}>
+              Edad
+              <input
+                type="number"
+                aria-label="Edad"
+                min={14}
+                max={120}
+                step={1}
+                placeholder="Opcional (ej. 32)"
+                value={data.age}
+                onChange={e => field('age', e.target.value)}
+              />
+              {ageGroupLabel && ageGroupLabel !== 'Sin edad' && (
+                <small className="muted">Grupo: {ageGroupLabel}</small>
+              )}
+            </label>
+            <label>
+              Comuna / Zona
+              <select
+                required
+                aria-label="Comuna / Zona"
+                value={data.zone}
+                onChange={e => field('zone', e.target.value)}
+              >
                 {zones.map(z => (
                   <option key={z}>{z}</option>
                 ))}
               </select>
+            </label>
+            <label>
+              Barrio / Vereda
+              <input
+                type="text"
+                maxLength={100}
+                list="nexo-barrios-list"
+                placeholder="Elige o escribe el barrio"
+                value={data.neighborhood}
+                onChange={e => field('neighborhood', e.target.value)}
+              />
+              <datalist id="nexo-barrios-list">
+                {barrioSuggestions.map(b => (
+                  <option key={b} value={b} />
+                ))}
+              </datalist>
             </label>
             <label>
               Equipo
@@ -157,14 +216,29 @@ export function PersonModal({
               </select>
             </label>
           </div>
-          <label>
-            Estado
-            <select value={data.status} onChange={e => field('status', e.target.value)}>
-              {['Activo', 'Pendiente', 'Inactivo'].map(x => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
+          <div className="fields-2">
+            <label>
+              Estado
+              <select value={data.status} onChange={e => field('status', e.target.value)}>
+                {['Activo', 'Pendiente', 'Inactivo'].map(x => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Confirmación de participación
+              <select
+                value={data.participation}
+                onChange={e => field('participation', e.target.value)}
+              >
+                {['Por confirmar', 'Sí', 'Tal vez', 'No'].map(x => (
+                  <option key={x} value={x}>
+                    {x}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           <label>
             Fecha de autorización
             <input
@@ -256,18 +330,28 @@ export function PersonModal({
   );
 }
 
-export function TaskModal({ busy, initial, onClose, onSave, teams, zones = [], members }) {
+export function TaskModal({
+  busy,
+  initial,
+  onClose,
+  onSave,
+  teams,
+  zones = [],
+  members,
+  canVerify = false,
+}) {
   const [data, setData] = useState(
     initial
       ? {
           ...initial,
+          category: initial.category || '',
           assignee_id: initial.assignee_id || '',
           zone: initial.zone || '',
           notes: initial.notes || '',
         }
       : {
           name: '',
-          category: 'Administración',
+          category: '',
           team: teams[0] || '',
           zone: '',
           due: today(),
@@ -292,7 +376,7 @@ export function TaskModal({ busy, initial, onClose, onSave, teams, zones = [], m
     }
     onSave({
       name: data.name.trim(),
-      category: data.category,
+      category: (data.category || '').trim(),
       team: data.team,
       zone: data.zone || null,
       due: data.due,
@@ -319,14 +403,14 @@ export function TaskModal({ busy, initial, onClose, onSave, teams, zones = [], m
           </label>
           <div className="fields-2">
             <label>
-              Categoría
-              <select value={data.category} onChange={e => field('category', e.target.value)}>
-                {['Administración', 'Planeación', 'Reunión', 'Logística', 'Comunidad', 'Otra'].map(
-                  x => (
-                    <option key={x}>{x}</option>
-                  )
-                )}
-              </select>
+              Categoría (opcional)
+              <input
+                type="text"
+                maxLength={80}
+                placeholder="Escribe la categoría a mano..."
+                value={data.category}
+                onChange={e => field('category', e.target.value)}
+              />
             </label>
             <label>
               Equipo responsable
@@ -363,9 +447,9 @@ export function TaskModal({ busy, initial, onClose, onSave, teams, zones = [], m
               </select>
             </label>
             <label>
-              Zona operativa (opcional)
+              Comuna / Zona (opcional)
               <select value={data.zone} onChange={e => field('zone', e.target.value)}>
-                <option value="">Sin zona específica</option>
+                <option value="">Sin comuna específica</option>
                 {zones.map(z => (
                   <option key={z} value={z}>
                     {z}
@@ -386,8 +470,14 @@ export function TaskModal({ busy, initial, onClose, onSave, teams, zones = [], m
           <label>
             Estado
             <select value={data.status} onChange={e => field('status', e.target.value)}>
-              {['Pendiente', 'En progreso', 'Completada'].map(x => (
-                <option key={x}>{x}</option>
+              {['Pendiente', 'En progreso', 'Completada', 'Verificada'].map(x => (
+                <option
+                  key={x}
+                  value={x}
+                  disabled={x === 'Verificada' && !canVerify && initial?.status !== 'Verificada'}
+                >
+                  {x}
+                </option>
               ))}
             </select>
           </label>

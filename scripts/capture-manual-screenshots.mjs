@@ -104,9 +104,9 @@ async function main() {
       name: 'contactos-ejemplo.csv',
       mimeType: 'text/csv',
       buffer: Buffer.from(
-        'Nombre;Teléfono;Correo;Zona;Equipo;Estado;Consentimiento;Fecha consentimiento;Finalidad\n' +
-          'Camila Ríos;311 555 9876;camila@ejemplo.co;Centro;Logística;Activo;Sí;2026-11-10;Coordinación territorial\n' +
-          'Jorge Méndez;320 444 1122;;Norte;Logística;Activo;Sí;2026-11-12;Invitación a jornadas'
+        'Nombre;Teléfono;Correo;Edad;Comuna;Barrio;Equipo;Estado;Confirmación;Consentimiento;Fecha consentimiento;Finalidad\n' +
+          'Camila Ríos;311 555 9876;camila@ejemplo.co;26;Comuna 1;Arenal;Logística;Activo;Sí;Sí;2026-11-10;Coordinación territorial\n' +
+          'Jorge Méndez;320 444 1122;;34;Comuna 2;Pueblo Nuevo;Logística;Activo;Tal vez;Sí;2026-11-12;Invitación a jornadas'
       ),
     });
     await page.getByText('Lista para importar', { exact: true }).first().waitFor({ state: 'visible' });
@@ -119,12 +119,13 @@ async function main() {
     await page.getByRole('button', { name: 'Actividades', exact: true }).click();
     await page.getByRole('button', { name: 'Nueva actividad', exact: true }).click();
     const taskDialog = page.getByRole('dialog');
-    await taskDialog.getByLabel('Nombre de actividad').fill('Jornada informativa Parque Principal');
-    await taskDialog.getByLabel('Zona operativa (opcional)').selectOption('Centro');
+    await taskDialog.getByLabel('Categoría (opcional)').fill('Reunión vecinal');
+    await taskDialog.getByLabel('Nombre de actividad').fill('Jornada informativa Comuna 1');
+    await taskDialog.getByLabel('Comuna / Zona (opcional)').selectOption('Comuna 1');
     await taskDialog.getByRole('combobox', { name: 'Prioridad', exact: true }).selectOption('Urgente');
     await taskDialog.getByLabel('Notas u observaciones').fill('Confirmar logística y planillas de asistencia');
     await taskDialog.getByRole('button', { name: 'Guardar actividad', exact: true }).click();
-    await page.getByText('Jornada informativa Parque Principal', { exact: true }).waitFor({ state: 'visible' });
+    await page.getByText('Jornada informativa Comuna 1', { exact: true }).first().waitFor({ state: 'visible' });
     await page.locator('.toast').waitFor({ state: 'hidden', timeout: 7000 }).catch(() => {});
     await page.evaluate(() => window.scrollTo(0, 120));
     await page.waitForTimeout(300);
@@ -135,7 +136,7 @@ async function main() {
     await page.getByRole('button', { name: 'Reportes', exact: true }).click();
     await page.getByRole('heading', { name: 'Compartir resumen', exact: true }).waitFor({ state: 'visible' });
     await page.locator('.recharts-surface').first().waitFor({ state: 'visible' });
-    await page.evaluate(() => window.scrollTo(0, 320));
+    await page.evaluate(() => window.scrollTo(0, 760));
     await page.waitForTimeout(600);
     await saveShot(page, '08-reportes.png');
     await page.evaluate(() => window.scrollTo(0, 0));

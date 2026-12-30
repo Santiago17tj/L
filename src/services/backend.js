@@ -38,7 +38,7 @@ export async function saveRecord(kind,record,id,version,spaceId){
  let query=id?scoped(table.update(record).eq(kind==='zones'?'name':'id',id),spaceId):table.insert(spaceId?{...record,space_id:spaceId}:record);
  if(id&&version)query=query.eq('updated_at',version);
  const {data,error}=await query.select().single();
- if(error)throw new Error(error.code==='PGRST116'?'El registro cambió o ya no tienes permiso. Recarga antes de editar.':error.code==='23505'?'Ya existe ese nombre o correo dentro del equipo.':'No se guardó el cambio. Revisa los datos, el responsable y tus permisos.');
+ if(error)throw new Error(error.code==='PGRST204'?'Falta aplicar la migración database/barrancabermeja_upgrades.sql en el SQL Editor de Supabase para guardar los nuevos campos.':error.code==='PGRST116'?'El registro cambió o ya no tienes permiso. Recarga antes de editar.':error.code==='23505'?'Ya existe ese nombre o correo dentro del equipo.':'No se guardó el cambio. Revisa los datos, el responsable y tus permisos.');
  return data;
 }
 export async function removeRecord(kind,id,spaceId){

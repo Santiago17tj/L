@@ -11,14 +11,19 @@ import {
   AlertTriangle,
   Play,
   Check,
+  ShieldCheck,
   RotateCcw,
+  MessageCircle,
+  ListChecks,
 } from 'lucide-react';
 
-const NEXT_STATUS = {
-  Pendiente: 'En progreso',
-  'En progreso': 'Completada',
-  Completada: 'Pendiente',
-};
+const isClosed = status => status === 'Completada' || status === 'Verificada';
+
+function addDays(isoDate, days) {
+  const d = new Date(`${isoDate}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
 
 export default function Activities({
   tasks,
@@ -28,6 +33,7 @@ export default function Activities({
   currentUserId,
   canWrite,
   canDelete,
+  canVerify = false,
   today,
   fmt,
   downloadCSV,
@@ -42,13 +48,29 @@ export default function Activities({
   const [teamFilter, setTeamFilter] = useState('');
   const [zoneFilter, setZoneFilter] = useState('');
   const [assigneeFilter, setAssigneeFilter] = useState('');
+  const [bitacoraRange, setBitacoraRange] = useState('week');
 
   const activeMembers = members.filter(m => m.active);
   const memberName = id => members.find(m => m.user_id === id)?.display_name || 'Sin asignar';
 
-  const openCount = tasks.filter(t => t.status !== 'Completada').length;
+  const openCount = tasks.filter(t => !isClosed(t.status)).length;
   const completedCount = tasks.filter(t => t.status === 'Completada').length;
-  const overdueCount = tasks.filter(t => t.status !== 'Completada' && t.due < today).length;
+  const verifiedCount = tasks.filter(t => t.status === 'Verificada').length;
+  const overdueCount = tasks.filter(t => !isClosed(t.status) && t.due < today).length;
+
+  const weekEnd = addDays(today, 6);
+  const monthPrefix = today.slice(0, 7);
+  const bitacoraTasks = tasks
+    .filter(t => {
+      if (bitacoraRange === 'week') {
+        return (t.due >= today && t.due <= weekEnd) || (!isClosed(t.status) && t.due < today);
+      }
+      if (bitacoraRange === 'month') {
+        return String(t.due || '').startsWith(monthPrefix) || (!isClosed(t.status) && t.due < today);
+      }
+      return false;
+    })
+    .sort((a, b) => a.due.localeCompare(b.due));
 
   const hasFilters = Boolean(
     search.trim() ||
@@ -62,11 +84,11 @@ export default function Activities({
   const filteredTasks = tasks.filter(t => {
     const query = search.trim().toLowerCase();
     if (query) {
-      const hay = `${t.name} ${t.category} ${t.team} ${t.zone || ''} ${t.notes || ''} ${memberName(t.assignee_id)}`.toLowerCase();
+      const hay = `${t.name} ${t.category || ''} ${t.team} ${t.zone || ''} ${t.notes || ''} ${memberName(t.assignee_id)}`.toLowerCase();
       if (!hay.includes(query)) return false;
     }
-    if (statusFilter === 'Abiertas' && t.status === 'Completada') return false;
-    else if (statusFilter === 'Vencidas' && (t.status === 'Completada' || t.due >= today)) return false;
+    if (statusFilter === 'Abiertas' && isClosed(t.status)) return false;
+    else if (statusFilter === 'Vencidas' && (isClosed(t.status) || t.due >= today)) return false;
     else if (
       statusFilter !== 'Todos' &&
       statusFilter !== 'Abiertas' &&
@@ -100,9 +122,50 @@ export default function Activities({
     setAssigneeFilter('');
   }
 
+  function nextActionFor(task) {
+    if (task.status === 'Pendiente') {
+      return { next: 'En progreso', label: 'Iniciar', Icon: Play };
+    }
+    if (task.status === 'En progreso') {
+      return { next: 'Completada', label: 'Completar', Icon: Check };
+    }
+    if (task.status === 'Completada') {
+      if (canVerify) {
+        return { next: 'Verificada', label: 'Verificar', Icon: ShieldCheck };
+      }
+      return { next: 'Pendiente', label: 'Reabrir', Icon: RotateCcw };
+    }
+    if (canVerify) {
+      return { next: 'Pendiente', label: 'Reabrir', Icon: RotateCcw };
+    }
+    return null;
+  }
+
+  function statusClass(status) {
+    if (status === 'Verificada') return 'verified';
+    if (status === 'Completada') return 'active';
+    if (status === 'En progreso') return 'progress';
+    return 'pending';
+  }
+
+  function whatsappUrl(task) {
+    const lines = [
+      `Actividad Nexo Gestión: ${task.name}`,
+      `Fecha: ${fmt(task.due)}`,
+      `Equipo: ${task.team}`,
+      task.zone ? `Comuna / Zona: ${task.zone}` : null,
+      `Responsable: ${memberName(task.assignee_id)}`,
+      `Prioridad: ${task.priority || 'Media'}`,
+      `Estado: ${task.status}`,
+      task.notes ? `Notas: ${task.notes}` : null,
+    ].filter(Boolean);
+    return `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
   function exportFiltered() {
     const rows = filteredTasks.map(t => ({
       ...t,
+      category_label: t.category || '',
       assignee_name: memberName(t.assignee_id),
       priority_label: t.priority || 'Media',
       zone_label: t.zone || '',
@@ -112,9 +175,9 @@ export default function Activities({
       rows,
       [
         ['Actividad', 'name'],
-        ['Categoría', 'category'],
+        ['Categoría', 'category_label'],
         ['Equipo', 'team'],
-        ['Zona', 'zone_label'],
+        ['Comuna / Zona', 'zone_label'],
         ['Responsable', 'assignee_name'],
         ['Prioridad', 'priority_label'],
         ['Fecha', 'due'],
@@ -131,7 +194,7 @@ export default function Activities({
         <div>
           <div className="eyebrow">PLANIFICACIÓN</div>
           <h1>Actividades</h1>
-          <p>Responsables, fechas y estado del trabajo.</p>
+          <p>Bitácora semanal/mensual, responsables, verificación y seguimiento.</p>
         </div>
         <button className="primary" onClick={onNew}>
           <Plus size={17} />
@@ -152,6 +215,10 @@ export default function Activities({
           <CheckCircle2 size={17} />
           {completedCount} completadas
         </span>
+        <span>
+          <ShieldCheck size={17} />
+          {verifiedCount} verificadas
+        </span>
         {overdueCount > 0 && (
           <span className="summary-alert">
             <AlertTriangle size={17} />
@@ -160,12 +227,88 @@ export default function Activities({
         )}
       </div>
 
+      <section className="panel bitacora-panel" aria-label="Bitácora de actividades">
+        <div className="bitacora-head">
+          <div>
+            <h2>
+              <ListChecks size={18} /> Bitácora{' '}
+              {bitacoraRange === 'week' ? 'de esta semana' : bitacoraRange === 'month' ? 'de este mes' : ''}
+            </h2>
+            <p>Mini-lista rápida ordenada por fecha para controlar el cumplimiento y verificar.</p>
+          </div>
+          <div className="bitacora-tabs" role="tablist" aria-label="Periodo de bitácora">
+            <button
+              type="button"
+              className={bitacoraRange === 'week' ? 'active' : ''}
+              onClick={() => setBitacoraRange('week')}
+            >
+              Esta semana
+            </button>
+            <button
+              type="button"
+              className={bitacoraRange === 'month' ? 'active' : ''}
+              onClick={() => setBitacoraRange('month')}
+            >
+              Este mes
+            </button>
+            <button
+              type="button"
+              className={bitacoraRange === 'hidden' ? 'active' : ''}
+              onClick={() => setBitacoraRange('hidden')}
+            >
+              Ocultar
+            </button>
+          </div>
+        </div>
+
+        {bitacoraRange !== 'hidden' && (
+          <div className="bitacora-list">
+            {bitacoraTasks.length === 0 ? (
+              <p className="empty" style={{ padding: '16px 0' }}>
+                No hay actividades programadas para este periodo.
+              </p>
+            ) : (
+              bitacoraTasks.map(t => {
+                const overdue = !isClosed(t.status) && t.due < today;
+                const action = canWrite ? nextActionFor(t) : null;
+                return (
+                  <div className={`bitacora-item ${isClosed(t.status) ? 'done' : ''}`} key={t.id}>
+                    <span className={`bitacora-date ${overdue ? 'late' : ''}`}>
+                      {fmt(t.due)}
+                    </span>
+                    <div className="bitacora-info">
+                      <strong>{t.name}</strong>
+                      <small>
+                        {t.team}
+                        {t.zone ? ` · ${t.zone}` : ''} · {memberName(t.assignee_id)}
+                        {overdue ? ' · Vencida' : ''}
+                      </small>
+                    </div>
+                    <span className={`status ${statusClass(t.status)}`}>{t.status}</span>
+                    {action && (
+                      <button
+                        type="button"
+                        className="secondary bitacora-btn"
+                        aria-label={`Bitácora ${action.label} ${t.name}`}
+                        onClick={() => onQuickStatus(t, action.next)}
+                      >
+                        <action.Icon size={14} /> {action.label}
+                      </button>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+        )}
+      </section>
+
       <section className="panel table-panel">
         <div className="toolbar filter-toolbar">
           <div className="searchbox">
             <Search size={18} />
             <input
-              placeholder="Buscar actividad, zona o notas..."
+              placeholder="Buscar actividad, categoría, comuna o notas..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               aria-label="Buscar actividades"
@@ -182,6 +325,7 @@ export default function Activities({
             <option value="Pendiente">Pendiente</option>
             <option value="En progreso">En progreso</option>
             <option value="Completada">Completada</option>
+            <option value="Verificada">Verificada</option>
             <option value="Vencidas">Vencidas</option>
           </select>
 
@@ -215,7 +359,7 @@ export default function Activities({
             onChange={e => setZoneFilter(e.target.value)}
             aria-label="Filtrar actividades por zona"
           >
-            <option value="">Todas las zonas</option>
+            <option value="">Todas las comunas</option>
             {zones.map(zone => (
               <option key={zone} value={zone}>
                 {zone}
@@ -263,24 +407,14 @@ export default function Activities({
             </thead>
             <tbody>
               {filteredTasks.map(t => {
-                const assigneeName = memberName(t.assignee_id);
-                const overdue = t.status !== 'Completada' && t.due < today;
-                const nextStatus = NEXT_STATUS[t.status] || 'Pendiente';
-                const quickLabel =
-                  t.status === 'Pendiente'
-                    ? `Iniciar ${t.name}`
-                    : t.status === 'En progreso'
-                    ? `Completar ${t.name}`
-                    : `Reabrir ${t.name}`;
-                const QuickIcon =
-                  t.status === 'Pendiente' ? Play : t.status === 'En progreso' ? Check : RotateCcw;
-
+                const overdue = !isClosed(t.status) && t.due < today;
+                const action = canWrite ? nextActionFor(t) : null;
                 return (
                   <tr key={t.id}>
                     <td data-label="Actividad">
-                      <div className="strong-cell">{t.name}</div>
-                      <small className="muted">
-                        {t.category}
+                      <strong>{t.name}</strong>
+                      <small className="block muted">
+                        {t.category || 'Sin categoría'}
                         {t.zone ? ` · ${t.zone}` : ''}
                       </small>
                       {t.notes && <small className="task-notes">{t.notes}</small>}
@@ -288,60 +422,58 @@ export default function Activities({
                     <td data-label="Equipo">
                       {t.team}
                       <small className="task-detail">
-                        {assigneeName} · {t.priority || 'Media'}
+                        {memberName(t.assignee_id)} · {t.priority || 'Media'}
                       </small>
                     </td>
                     <td data-label="Fecha">
                       <div>{fmt(t.due)}</div>
-                      {overdue && <small className="overdue-badge">Vencida</small>}
+                      {overdue && <span className="overdue-badge">Vencida</span>}
                     </td>
                     <td data-label="Estado">
-                      <span
-                        className={
-                          'status ' +
-                          (t.status === 'Completada'
-                            ? 'active'
-                            : t.status === 'En progreso'
-                            ? 'progress'
-                            : 'pending')
-                        }
-                      >
-                        {t.status}
-                      </span>
+                      <span className={`status ${statusClass(t.status)}`}>{t.status}</span>
                     </td>
                     <td data-label="Acciones">
                       <div className="action-icons">
-                        {canWrite && (
+                        {action && (
                           <button
-                            type="button"
                             className="iconbtn"
-                            title={`Cambiar estado a ${nextStatus}`}
-                            aria-label={quickLabel}
-                            onClick={() => onQuickStatus(t, nextStatus)}
+                            title={`Marcar como ${action.next}`}
+                            aria-label={`${action.label} ${t.name}`}
+                            onClick={() => onQuickStatus(t, action.next)}
                           >
-                            <QuickIcon size={16} />
+                            <action.Icon size={16} />
                           </button>
                         )}
-                        <button
-                          type="button"
-                          disabled={!canWrite}
+                        <a
                           className="iconbtn"
-                          title="Editar"
-                          aria-label={'Editar ' + t.name}
-                          onClick={() => onEdit(t)}
+                          title="Avisar por WhatsApp"
+                          aria-label={`Notificar por WhatsApp ${t.name}`}
+                          href={whatsappUrl(t)}
+                          target="_blank"
+                          rel="noopener noreferrer"
                         >
-                          <Pencil size={17} />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={!canDelete}
-                          className="iconbtn danger"
-                          title="Eliminar"
-                          aria-label={'Eliminar ' + t.name}
-                          onClick={() => onDelete(t)}
-                        >
-                          <Trash2 size={17} />
-                        </button>
+                          <MessageCircle size={16} />
+                        </a>
+                        {canWrite && (
+                          <button
+                            className="iconbtn"
+                            title="Editar"
+                            aria-label={`Editar ${t.name}`}
+                            onClick={() => onEdit(t)}
+                          >
+                            <Pencil size={16} />
+                          </button>
+                        )}
+                        {canDelete && (
+                          <button
+                            className="iconbtn danger"
+                            title="Eliminar"
+                            aria-label={`Eliminar ${t.name}`}
+                            onClick={() => onDelete(t)}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -349,14 +481,10 @@ export default function Activities({
               })}
             </tbody>
           </table>
-          {tasks.length === 0 && (
-            <div className="empty">Todavía no tienes actividades. Crea la primera.</div>
-          )}
-          {tasks.length > 0 && filteredTasks.length === 0 && (
-            <div className="empty">No hay actividades que coincidan con los filtros.</div>
+          {filteredTasks.length === 0 && (
+            <div className="empty">No encontramos actividades con estos filtros.</div>
           )}
         </div>
-
         <div className="table-footer">
           Mostrando {filteredTasks.length} de {tasks.length} actividades
         </div>

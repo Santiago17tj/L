@@ -43,6 +43,7 @@ import Messaging from './Messaging';
 import TelegramSetup from './TelegramSetup';
 import { useMobileMenu } from './useMobileMenu';
 import { demoData } from './demo';
+import { ageGroup } from './ageStats';
 import { personalData, readPersonalSnapshot, savePersonalSnapshot } from './services/personalWorkspace';
 import Teams from './Teams';
 import UserManagement, { roles } from './Users';
@@ -133,6 +134,8 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
   const [status, setStatus] = useState('Todos');
   const [personTeam, setPersonTeam] = useState('');
   const [personZone, setPersonZone] = useState('');
+  const [personParticipation, setPersonParticipation] = useState('');
+  const [personAgeGroup, setPersonAgeGroup] = useState('');
   const [modal, setModal] = useState(null);
   const [editing, setEditing] = useState(null);
   const [toast, setToast] = useState('');
@@ -147,6 +150,7 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
   const admin = member.role === 'admin';
   const canWrite = member.role !== 'reader';
   const canDelete = admin || member.role === 'coordinator';
+  const canVerify = admin || member.role === 'coordinator';
   const visibleNav = nav.filter(
     ([id]) => (id !== 'users' || (admin && !personal)) && (id !== 'audit' || admin || member.role === 'coordinator')
   );
@@ -355,16 +359,17 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
     return () => clearTimeout(t);
   }, [toast]);
 
+  const isClosedTask = t => t.status === 'Completada' || t.status === 'Verificada';
   const active = people.filter(p => p.status === 'Activo').length;
-  const pending = tasks.filter(t => t.status !== 'Completada').length;
-  const overdueCount = tasks.filter(t => t.status !== 'Completada' && t.due < todayStr).length;
+  const pending = tasks.filter(t => !isClosedTask(t)).length;
+  const overdueCount = tasks.filter(t => !isClosedTask(t) && t.due < todayStr).length;
 
   const query = search.trim().toLowerCase();
   const queryDigits = search.replace(/[^0-9]/g, '');
   const filtered = people.filter(p => {
     const matchesText =
       !query ||
-      `${p.name} ${p.email} ${p.phone || ''} ${p.zone} ${p.team} ${p.consent_purpose || ''}`
+      `${p.name} ${p.email} ${p.phone || ''} ${p.zone} ${p.neighborhood || ''} ${p.team} ${p.consent_purpose || ''} ${p.participation || ''}`
         .toLowerCase()
         .includes(query) ||
       (queryDigits.length >= 3 && (p.phone || '').replace(/[^0-9]/g, '').includes(queryDigits));
@@ -372,11 +377,20 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
       matchesText &&
       (status === 'Todos' || p.status === status) &&
       (!personTeam || p.team === personTeam) &&
-      (!personZone || p.zone === personZone)
+      (!personZone || p.zone === personZone) &&
+      (!personParticipation || (p.participation || 'Por confirmar') === personParticipation) &&
+      (!personAgeGroup || ageGroup(p.age) === personAgeGroup)
     );
   });
 
-  const hasPeopleFilters = Boolean(search.trim() || status !== 'Todos' || personTeam || personZone);
+  const hasPeopleFilters = Boolean(
+    search.trim() ||
+      status !== 'Todos' ||
+      personTeam ||
+      personZone ||
+      personParticipation ||
+      personAgeGroup
+  );
 
   const growth = Object.entries(
     people.reduce((dates, p) => ({ ...dates, [p.created]: (dates[p.created] || 0) + 1 }), {})
@@ -393,6 +407,8 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
     setStatus('Todos');
     setPersonTeam('');
     setPersonZone('');
+    setPersonParticipation('');
+    setPersonAgeGroup('');
     setSidebar(false);
   };
 
@@ -538,6 +554,9 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
   const downloadPeople = () => {
     const rows = filtered.map(p => ({
       ...p,
+      age_value: p.age ?? '',
+      neighborhood_value: p.neighborhood || '',
+      participation_value: p.participation || 'Por confirmar',
       consent_date: (p.consent_at || p.created || '').slice(0, 10),
     }));
     downloadCSV(
@@ -546,9 +565,12 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
         ['Nombre', 'name'],
         ['Teléfono', 'phone'],
         ['Correo', 'email'],
-        ['Zona', 'zone'],
+        ['Edad', 'age_value'],
+        ['Comuna / Zona', 'zone'],
+        ['Barrio', 'neighborhood_value'],
         ['Equipo', 'team'],
         ['Estado', 'status'],
+        ['Confirmación', 'participation_value'],
         ['Fecha registro', 'created'],
         ['Fecha consentimiento', 'consent_date'],
         ['Finalidad', 'consent_purpose'],
@@ -771,7 +793,10 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
                   </div>
                 </section>
                 <section className="panel zones">
-                  <PanelTitle title="Distribución por zona" subtitle="Registros agrupados por área" />
+                  <PanelTitle
+                    title="Distribución por zona"
+                    subtitle="Registros agrupados por comuna / zona"
+                  />
                   <div className="zone-bars">
                     {counts.map(c => (
                       <div className="zone-row" key={c.name}>
@@ -812,8 +837,8 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
                 </section>
                 <section className="panel">
                   <PanelTitle
-                    title="Próximas actividades"
-                    subtitle="Seguimiento del trabajo"
+                    title="Bitácora de esta semana"
+                    subtitle="Seguimiento de actividades pendientes"
                     action={
                       <button className="text-button" onClick={() => changePage('activities')}>
                         Ver todas <ArrowUpRight size={15} />
@@ -822,7 +847,7 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
                   />
                   <div className="activity-preview">
                     {tasks
-                      .filter(t => t.status !== 'Completada')
+                      .filter(t => !isClosedTask(t))
                       .sort((a, b) => a.due.localeCompare(b.due))
                       .slice(0, 4)
                       .map(t => (
@@ -833,10 +858,13 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
                           <div>
                             <strong>{t.name}</strong>
                             <small>
-                              {t.team} · {fmt(t.due)}
+                              {t.team}
+                              {t.zone ? ` · ${t.zone}` : ''} · {fmt(t.due)}
                             </small>
                           </div>
-                          <span className={'status ' + (t.status === 'En progreso' ? 'progress' : 'pending')}>
+                          <span
+                            className={'status ' + (t.status === 'En progreso' ? 'progress' : 'pending')}
+                          >
                             {t.status}
                           </span>
                         </div>
@@ -872,7 +900,7 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
                   <div className="searchbox">
                     <Search size={18} />
                     <input
-                      placeholder="Buscar por nombre, teléfono, zona o equipo..."
+                      placeholder="Buscar por nombre, teléfono, comuna, barrio o equipo..."
                       value={search}
                       onChange={e => setSearch(e.target.value)}
                       aria-label="Buscar personas"
@@ -895,12 +923,34 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
                     onChange={e => setPersonZone(e.target.value)}
                     aria-label="Filtrar personas por zona"
                   >
-                    <option value="">Todas las zonas</option>
+                    <option value="">Todas las comunas</option>
                     {zones.map(z => (
                       <option key={z} value={z}>
                         {z}
                       </option>
                     ))}
+                  </select>
+                  <select
+                    value={personParticipation}
+                    onChange={e => setPersonParticipation(e.target.value)}
+                    aria-label="Filtrar por confirmación"
+                  >
+                    <option value="">Confirmación: Todas</option>
+                    <option value="Sí">Sí</option>
+                    <option value="Tal vez">Tal vez</option>
+                    <option value="No">No</option>
+                    <option value="Por confirmar">Por confirmar</option>
+                  </select>
+                  <select
+                    value={personAgeGroup}
+                    onChange={e => setPersonAgeGroup(e.target.value)}
+                    aria-label="Filtrar por grupo de edad"
+                  >
+                    <option value="">Edad: Todas</option>
+                    <option value="Jóvenes (18–28)">Jóvenes (18–28)</option>
+                    <option value="Adultos (29–59)">Adultos (29–59)</option>
+                    <option value="Adultos mayores (60+)">Adultos mayores (60+)</option>
+                    <option value="Sin edad">Sin edad</option>
                   </select>
                   <select
                     value={status}
@@ -921,6 +971,8 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
                         setStatus('Todos');
                         setPersonTeam('');
                         setPersonZone('');
+                        setPersonParticipation('');
+                        setPersonAgeGroup('');
                       }}
                     >
                       Limpiar filtros
@@ -1027,6 +1079,7 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
               currentUserId={member.user?.id}
               canWrite={canWrite}
               canDelete={canDelete}
+              canVerify={canVerify}
               today={todayStr}
               fmt={fmt}
               downloadCSV={downloadCSV}
@@ -1144,6 +1197,7 @@ function App({ member, mode = 'online', onDemo, onSwitchSpace }) {
           zones={zones}
           members={members}
           busy={busy}
+          canVerify={canVerify}
           initial={editing}
           onClose={() => {
             setModal(null);
@@ -1213,74 +1267,98 @@ function PeopleTable({ people, compact = false, onEdit, onDelete }) {
           <tr>
             <th>PERSONA</th>
             <th>EQUIPO</th>
-            {!compact && <th>ZONA</th>}
+            {!compact && <th>COMUNA / BARRIO</th>}
             <th>ESTADO</th>
             {!compact && <th>REGISTRO</th>}
             <th>ACCIONES</th>
           </tr>
         </thead>
         <tbody>
-          {people.map((p, i) => (
-            <tr key={p.id}>
-              <td data-label="Persona">
-                <div className="person-cell">
-                  <div className={'avatar tone-' + (i % 4)}>{initials(p.name)}</div>
-                  <div>
-                    <strong>{p.name}</strong>
-                    {p.email ? <small>{p.email}</small> : <small className="muted">Sin correo</small>}
-                    {!compact && p.phone && <small className="person-phone">{p.phone}</small>}
+          {people.map((p, i) => {
+            const part = p.participation || '';
+            const partClass =
+              part === 'Sí' ? 'pill-yes' : part === 'Tal vez' ? 'pill-maybe' : part === 'No' ? 'pill-no' : '';
+            return (
+              <tr key={p.id}>
+                <td data-label="Persona">
+                  <div className="person-cell">
+                    <div className={'avatar tone-' + (i % 4)}>{initials(p.name)}</div>
+                    <div>
+                      <div className="person-name-row">
+                        <strong>{p.name}</strong>
+                        {p.age ? <span className="age-chip">{p.age} años</span> : null}
+                      </div>
+                      {p.email ? (
+                        <small>{p.email}</small>
+                      ) : (
+                        <small className="muted">Sin correo</small>
+                      )}
+                      {!compact && p.phone && <small className="person-phone">{p.phone}</small>}
+                    </div>
                   </div>
-                </div>
-              </td>
-              <td data-label="Equipo">{p.team}</td>
-              {!compact && (
-                <td data-label="Zona">
-                  <span className="location-cell">
-                    <MapPin size={14} />
-                    {p.zone}
-                  </span>
                 </td>
-              )}
-              <td data-label="Estado">
-                <span
-                  className={
-                    'status ' +
-                    (p.status === 'Activo' ? 'active' : p.status === 'Pendiente' ? 'pending' : 'inactive')
-                  }
-                >
-                  {p.status}
-                </span>
-                {(p.consent === false || p.consent_revoked_at) && (
-                  <span className="status revoked">Revocado</span>
+                <td data-label="Equipo">{p.team}</td>
+                {!compact && (
+                  <td data-label="Comuna / Barrio">
+                    <div className="location-stack">
+                      <span className="location-cell">
+                        <MapPin size={14} />
+                        {p.zone}
+                      </span>
+                      {p.neighborhood && <small className="muted">{p.neighborhood}</small>}
+                    </div>
+                  </td>
                 )}
-              </td>
-              {!compact && <td data-label="Registro">{fmt(p.created)}</td>}
-              <td data-label="Acciones">
-                <div className="action-icons">
-                  {onEdit && (
-                    <button
-                      className="iconbtn"
-                      title="Editar"
-                      aria-label={'Editar ' + p.name}
-                      onClick={() => onEdit(p)}
+                <td data-label="Estado">
+                  <div className="status-stack">
+                    <span
+                      className={
+                        'status ' +
+                        (p.status === 'Activo'
+                          ? 'active'
+                          : p.status === 'Pendiente'
+                          ? 'pending'
+                          : 'inactive')
+                      }
                     >
-                      <Pencil size={16} />
-                    </button>
-                  )}
-                  {!compact && onDelete && (
-                    <button
-                      className="iconbtn danger"
-                      aria-label={'Eliminar ' + p.name}
-                      title="Eliminar"
-                      onClick={() => onDelete(p)}
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  )}
-                </div>
-              </td>
-            </tr>
-          ))}
+                      {p.status}
+                    </span>
+                    {!compact && part && part !== 'Por confirmar' && (
+                      <span className={`part-pill ${partClass}`}>{part}</span>
+                    )}
+                    {(p.consent === false || p.consent_revoked_at) && (
+                      <span className="status revoked">Revocado</span>
+                    )}
+                  </div>
+                </td>
+                {!compact && <td data-label="Registro">{fmt(p.created)}</td>}
+                <td data-label="Acciones">
+                  <div className="action-icons">
+                    {onEdit && (
+                      <button
+                        className="iconbtn"
+                        title="Editar"
+                        aria-label={'Editar ' + p.name}
+                        onClick={() => onEdit(p)}
+                      >
+                        <Pencil size={16} />
+                      </button>
+                    )}
+                    {!compact && onDelete && (
+                      <button
+                        className="iconbtn danger"
+                        aria-label={'Eliminar ' + p.name}
+                        title="Eliminar"
+                        onClick={() => onDelete(p)}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
       {people.length === 0 && <div className="empty">No encontramos registros para mostrar.</div>}
